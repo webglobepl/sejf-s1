@@ -1,4 +1,5 @@
 import CryptoKit
+import Darwin
 import Foundation
 
 struct Vault: Sendable {
@@ -111,17 +112,54 @@ struct Vault: Sendable {
         guard (try file.read(upToCount: 1) ?? Data()).isEmpty else { throw Failure.invalid }
     }
 
+    fileprivate struct Version: Equatable, Sendable {
+        let device: dev_t
+        let inode: ino_t
+        let size: off_t
+        let modified: timespec
+        let changed: timespec
+
+        init(_ url: URL) throws {
+            var info = stat()
+            guard lstat(url.path, &info) == 0, info.st_mode & S_IFMT == S_IFREG,
+                  info.st_size >= 0 else { throw Failure.invalid }
+            device = info.st_dev
+            inode = info.st_ino
+            size = info.st_size
+            modified = info.st_mtimespec
+            changed = info.st_ctimespec
+        }
+
+        static func == (lhs: Self, rhs: Self) -> Bool {
+            lhs.device == rhs.device && lhs.inode == rhs.inode && lhs.size == rhs.size &&
+            lhs.modified.tv_sec == rhs.modified.tv_sec && lhs.modified.tv_nsec == rhs.modified.tv_nsec &&
+            lhs.changed.tv_sec == rhs.changed.tv_sec && lhs.changed.tv_nsec == rhs.changed.tv_nsec
+        }
+    }
+
     struct ImportResult: Sendable {
         let entry: Entry
         let duplicate: Bool
+        fileprivate let source: URL
+        fileprivate let original: Version
+        fileprivate let encrypted: Version
     }
 
     @discardableResult
     func store(_ source: URL, progress: (Double) -> Void = { _ in }) throws -> ImportResult {
         try Task.checkCancellation()
         let list = try entries()
-        if let match = try list.first(where: { try matches(source, entry: $0) }) {
-            return ImportResult(entry: match, duplicate: true)
+        let original = try Version(source)
+        for candidate in list where candidate.size == UInt64(original.size) {
+            try Task.checkCancellation()
+            let encrypted = try Version(candidate.id)
+            if try matches(source, entry: candidate) {
+                guard try Version(source) == original, try Version(candidate.id) == encrypted else {
+                    throw Failure.invalid
+                }
+                return ImportResult(entry: candidate, duplicate: true, source: source,
+                                    original: original, encrypted: encrypted)
+            }
         }
         guard !list.contains(where: { $0.name.localizedCaseInsensitiveCompare(source.lastPathComponent) == .orderedSame })
         else { throw Failure.nameConflict }
@@ -157,10 +195,11 @@ struct Vault: Sendable {
             verified += UInt64(data.count)
             progress(0.5 + 0.5 * Double(verified) / Double(size))
         }
-        guard verified == size, try input.seekToEnd() == size else { throw Failure.invalid }
+        guard verified == size, try input.seekToEnd() == size, try Version(source) == original else { throw Failure.invalid }
         try Task.checkCancellation()
         try FileManager.default.moveItem(at: temporary, to: url)
-        return ImportResult(entry: Entry(id: url, name: source.lastPathComponent, size: size), duplicate: false)
+        return ImportResult(entry: Entry(id: url, name: source.lastPathComponent, size: size), duplicate: false,
+                            source: source, original: original, encrypted: try Version(url))
     }
 
     enum MoveResult: Sendable { case moved, retained }
@@ -183,38 +222,22 @@ struct Vault: Sendable {
         }
     }
 
-    func trashOriginal(_ source: URL, entry: Entry) -> MoveResult {
-        var result = MoveResult.retained
-        var coordinationError: NSError?
-        NSFileCoordinator().coordinate(writingItemAt: source, options: .forDeleting,
-                                       error: &coordinationError) { coordinated in
-            guard coordinated.resolvingSymlinksInPath() == source.resolvingSymlinksInPath() else { return }
-            result = finishMove(coordinated, entry: entry) { url in
-                try FileManager.default.trashItem(at: url, resultingItemURL: nil)
-            }
-        }
-        return result
-    }
-
-    func finishMove(_ source: URL, entry: Entry, trash: (URL) throws -> Void) -> MoveResult {
+    static func finishMove(_ stored: ImportResult, trash: (URL) throws -> Void) -> MoveResult {
         do {
             try Task.checkCancellation()
-            let manager = FileManager.default
-            let before = try manager.attributesOfItem(atPath: source.path)
-            guard before[.type] as? FileAttributeType == .typeRegular,
-                  let id = before[.systemFileNumber] as? NSNumber,
-                  let date = before[.modificationDate] as? Date,
-                  let size = before[.size] as? NSNumber,
-                  try matches(source, entry: entry) else { return .retained }
-            let after = try manager.attributesOfItem(atPath: source.path)
-            guard after[.systemFileNumber] as? NSNumber == id,
-                  after[.modificationDate] as? Date == date,
-                  after[.size] as? NSNumber == size else { return .retained }
+            guard try Version(stored.entry.id) == stored.encrypted,
+                  try Version(stored.source) == stored.original else { return .retained }
             try Task.checkCancellation()
-            try trash(source)
+            try trash(stored.source)
             return .moved
         } catch {
             return .retained
+        }
+    }
+
+    static func trashOriginal(_ stored: ImportResult) -> MoveResult {
+        finishMove(stored) { url in
+            try FileManager.default.trashItem(at: url, resultingItemURL: nil)
         }
     }
 

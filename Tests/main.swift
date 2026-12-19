@@ -88,12 +88,12 @@ do {
 } catch Vault.Failure.nameConflict {}
 let unchangedCount = try vault.entries().count
 precondition(unchangedCount == 1)
-let retained = vault.finishMove(source, entry: old) { _ in fatalError("Changed file") }
+let retained = Vault.finishMove(duplicate) { _ in fatalError("Changed file") }
 precondition(retained == .retained)
-let denied = vault.finishMove(renamed, entry: old) { _ in throw CocoaError(.fileWriteNoPermission) }
+let denied = Vault.finishMove(same) { _ in throw CocoaError(.fileWriteNoPermission) }
 precondition(denied == .retained && manager.fileExists(atPath: renamed.path))
 let bin = root.appendingPathComponent("test-bin")
-let moved = vault.finishMove(renamed, entry: old) { try manager.moveItem(at: $0, to: bin) }
+let moved = Vault.finishMove(same) { try manager.moveItem(at: $0, to: bin) }
 precondition(moved == .moved && !manager.fileExists(atPath: renamed.path))
 let movedData = try Data(contentsOf: bin)
 precondition(movedData == original)
@@ -107,6 +107,22 @@ precondition(!stored.duplicate && repeated.duplicate && stored.entry.id.resolvin
 var damaged = try Data(contentsOf: stored.entry.id)
 damaged[damaged.count - 1] ^= 1
 try damaged.write(to: stored.entry.id)
-let protected = vault.finishMove(fresh, entry: stored.entry) { _ in fatalError("Corrupt copy") }
+let protected = Vault.finishMove(stored) { _ in fatalError("Corrupt copy") }
 precondition(protected == .retained && manager.fileExists(atPath: fresh.path))
 print("OK repeated import and corrupted copy")
+
+let cancelSource = root.appendingPathComponent("cancel.bin")
+try Data(repeating: 88, count: 8192).write(to: cancelSource)
+let cancelImport = try vault.store(cancelSource)
+let semaphore = DispatchSemaphore(value: 0)
+Task.detached {
+    withUnsafeCurrentTask { $0?.cancel() }
+    let status = Vault.finishMove(cancelImport) { _ in fatalError("Cancelled") }
+    precondition(status == .retained)
+    semaphore.signal()
+}
+precondition(semaphore.wait(timeout: .now() + 5) == .success)
+try Data(repeating: 88, count: 8192).write(to: cancelSource, options: .atomic)
+let replaced = Vault.finishMove(cancelImport) { _ in fatalError("Replaced") }
+precondition(replaced == .retained)
+print("OK cancelled move and replaced source")

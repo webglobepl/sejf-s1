@@ -146,6 +146,8 @@ struct Contents: View {
     @State private var loaded = false
     @State private var worker: Task<Void, Never>?
     @State private var progress: Double?
+    @State private var moving: URL?
+    @State private var cancelling = false
 
     var body: some View {
         NavigationStack {
@@ -153,9 +155,7 @@ struct Contents: View {
                 Section {
                     if worker != nil {
                         if let progress {
-                            if progress == 1 {
-                                ProgressView("Porównywanie oryginału…")
-                            } else if progress == 0 {
+                            if progress == 0 {
                                 ProgressView("Sprawdzanie pliku…")
                             } else {
                                 ProgressView(progress < 0.5 ? "Szyfrowanie…" : "Sprawdzanie kopii…", value: progress)
@@ -163,7 +163,13 @@ struct Contents: View {
                         } else {
                             ProgressView(previewing ? "Otwieranie podglądu…" : "Przygotowywanie eksportu…")
                         }
-                        Button("Anuluj", role: .cancel) { worker?.cancel() }
+                        Button(cancelling ? "Anulowanie…" : "Anuluj", role: .cancel) {
+                            cancelling = true
+                            worker?.cancel()
+                        }.disabled(cancelling)
+                    } else if moving != nil {
+                        ProgressView("iOS przenosi oryginał do kosza…")
+                        Text("Kopia jest już w sejfie. Możesz ją otworzyć.").font(.footnote)
                     } else {
                         Button("Przenieś do sejfu", systemImage: "lock.doc.fill") { importing = true }
                             .disabled(!loaded)
@@ -190,6 +196,7 @@ struct Contents: View {
                                     prepareFile(entry, forPreview: false)
                                 }
                                 Button("Usuń z sejfu", systemImage: "trash", role: .destructive) { pending = entry }
+                                    .disabled(moving == entry.id)
                             } label: {
                                 Image(systemName: "ellipsis.circle").frame(width: 44, height: 44)
                             }
@@ -241,45 +248,60 @@ struct Contents: View {
     private func importFile(_ url: URL, move: Bool) {
         message = ""
         progress = 0
+        cancelling = false
         let vault = vault
         let update: @MainActor @Sendable (Double) -> Void = { value in
             if worker != nil { progress = value }
         }
         worker = Task {
-            defer { worker = nil; progress = nil }
+            defer { worker = nil; progress = nil; cancelling = false }
             let job = Task.detached(priority: .userInitiated) {
                 let scoped = url.startAccessingSecurityScopedResource()
                 defer { if scoped { url.stopAccessingSecurityScopedResource() } }
                 var last = 0.0
-                let stored = try vault.store(url) { value in
+                return try vault.store(url) { value in
                     if value - last >= 0.01 {
                         last = value
                         Task { @MainActor in update(value) }
                     }
                 }
-                if move { await update(1) }
-                let status = move ? vault.trashOriginal(url, entry: stored.entry) : nil
-                return (stored, status)
             }
             do {
-                let (stored, status) = try await withTaskCancellationHandler {
+                let stored = try await withTaskCancellationHandler {
                     try await job.value
                 } onCancel: { job.cancel() }
                 try reload()
                 let saved = stored.duplicate ? "Ten plik już jest w sejfie jako „\(stored.entry.name)”. " : "Zapisano w sejfie. "
-                switch status {
-                case .moved:
-                    message = saved + "Oryginał przeniesiono do kosza. Może być widoczny w Ostatnio usuniętych."
-                case .retained:
-                    message = saved + "Nie przeniesiono oryginału do kosza. Sprawdź go w Plikach."
-                case nil:
+                guard move, !Task.isCancelled else {
                     message = saved + "Oryginał pozostał w Plikach."
+                    return
                 }
+                moveOriginal(url, stored: stored, saved: saved)
             } catch { report(error) }
         }
     }
 
+    private func moveOriginal(_ url: URL, stored: Vault.ImportResult, saved: String) {
+        moving = stored.entry.id
+        let request = Task.detached(priority: .userInitiated) {
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            return Vault.trashOriginal(stored)
+        }
+        Task {
+            let status = await request.value
+            moving = nil
+            switch status {
+            case .moved:
+                message = saved + "Oryginał przeniesiono do kosza. Może być widoczny w Ostatnio usuniętych."
+            case .retained:
+                message = saved + "Nie przeniesiono oryginału do kosza. Sprawdź go w Plikach."
+            }
+        }
+    }
+
     private func prepareFile(_ entry: Vault.Entry, forPreview: Bool) {
+        cancelling = false
         previewing = forPreview
         message = ""
         let vault = vault
