@@ -181,6 +181,16 @@
         }
       }
     },
+    "Could not delete the old vault." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się usunąć starego sejfu."
+          }
+        }
+      }
+    },
     "Could not open the vault. Make sure this iPhone has a passcode." : {
       "localizations" : {
         "pl" : {
@@ -367,6 +377,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eksportuj bez szyfrowania"
+          }
+        }
+      }
+    },
+    "Forgot the password? Create a new vault" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie pamiętasz hasła? Utwórz nowy sejf"
+          }
+        }
+      }
+    },
+    "Forgot the PIN? Create a new vault" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie pamiętasz PIN-u? Utwórz nowy sejf"
           }
         }
       }

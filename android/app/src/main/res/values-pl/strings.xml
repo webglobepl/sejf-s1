@@ -109,4 +109,6 @@
     <string name="secret_saved">Zapisano. Od teraz sejf prosi też o ten kod.</string>
     <string name="secret_removed">Wyłączono. Sejf otwiera się tylko blokadą telefonu.</string>
     <string name="secret_failed">Nie udało się zapisać zmiany.</string>
+    <string name="forgot_pin">Nie pamiętasz PIN-u? Utwórz nowy sejf</string>
+    <string name="forgot_password">Nie pamiętasz hasła? Utwórz nowy sejf</string>
 </resources>

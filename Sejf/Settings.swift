@@ -19,7 +19,7 @@ struct SecretField: View {
     var body: some View {
         SecureField(title, text: $text)
             .keyboardType(kind == .pin ? .numberPad : .default)
-            .textContentType(.password)
+            .textContentType(nil)
             .textInputAutocapitalization(.never)
             .privateText()
             .onChange(of: text) { _, value in
@@ -62,6 +62,7 @@ struct SecretUnlock: View {
     @State private var text = ""
     @State private var checking = false
     @State private var error: String?
+    @State private var resetting = false
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -77,8 +78,25 @@ struct SecretUnlock: View {
                 Button("Open", action: submit).bold().disabled(checking || text.isEmpty)
             }
             if let error { Text(error).foregroundStyle(.red) }
+            Button(LocalizedStringKey(box.kind == .pin ? "Forgot the PIN? Create a new vault" : "Forgot the password? Create a new vault"),
+                   role: .destructive) { resetting = true }
+                .font(.footnote)
+                .padding(.top, 12)
         }
         .onAppear { focused = true }
+        .alert("Create a new vault?", isPresented: $resetting) {
+            Button("Delete and create", role: .destructive) {
+                do {
+                    try Keychain.reset()
+                    cancel()
+                } catch {
+                    self.error = String(localized: "Could not delete the old vault.")
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("All encrypted files and notes in this vault will be deleted. Without the old key they cannot be recovered.")
+        }
     }
 
     private func submit() {

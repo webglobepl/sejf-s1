@@ -401,6 +401,7 @@ class SejfModel(application: Application) : AndroidViewModel(application) {
     fun resetVault() {
         resetting = false
         if (vault != null || unlocking) return
+        cancelSecret()
         viewModelScope.launch {
             try {
                 withContext(Dispatchers.IO) { Storage.reset(app) }
