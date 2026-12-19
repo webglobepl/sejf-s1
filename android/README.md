@@ -1,4 +1,20 @@
-# Sejf S1 na Androida
+<p align="center">
+  <img src="../Sejf/Assets.xcassets/Logo.imageset/Logo.png" width="128" height="128" alt="Logo Sejf S1">
+</p>
+
+<h1 align="center">Sejf S1</h1>
+
+<p align="center">
+  Lokalny, szyfrowany sejf na pliki i notatki na iPhone’a i Androida.<br>
+  <a href="../README.md">iPhone</a> · <b>Android</b><br>
+  <b>Polski</b> · <a href="README.en.md">English</a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/iOS-17%2B-000000?logo=apple&logoColor=white" alt="iOS 17+">
+  <img src="https://img.shields.io/badge/Android-11%2B-3DDC84?logo=android&logoColor=white" alt="Android 11+">
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-orange" alt="License: PolyForm Noncommercial 1.0.0"></a>
+</p>
 
 Wersja na Androida 11 lub nowszego, napisana w Kotlinie i Jetpack Compose. Wygląd odpowiada wersji na iPhone’a. Domyślnie działa tryb ciemny, a przełącznik jasny/ciemny jest w prawym górnym rogu. Aplikacja obsługuje język polski i angielski. To prototyp: testuj go na kopiach danych. Nie przeszedł audytu bezpieczeństwa.
 
@@ -36,3 +52,9 @@ cd android
 ```
 
 Testy obejmują szyfrowanie i odczyt plików, uszkodzone dane, stary format bez bloków, duplikaty, konflikt nazw, anulowanie, przenoszenie, notatki oraz odczyt plików zapisanych przez wersję iOS (`app/src/test/resources/ios`).
+
+## Autor i licencja
+
+Maciej Malinowski - [webglobe.pl](https://webglobe.pl) · [PolyForm Noncommercial 1.0.0](../LICENSE)
+
+Możesz używać, czytać i zmieniać kod w celach niekomercyjnych. Użycie komercyjne, w tym sprzedaż aplikacji lub opartych na niej produktów, wymaga osobnej zgody autora.

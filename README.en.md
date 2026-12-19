@@ -5,8 +5,15 @@
 <h1 align="center">Sejf S1</h1>
 
 <p align="center">
-  A local, encrypted vault for files and notes on iPhone.<br>
+  A local, encrypted vault for files and notes on iPhone and Android.<br>
+  <b>iPhone</b> · <a href="android/README.en.md">Android</a><br>
   <a href="README.md">Polski</a> · <b>English</b>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/iOS-17%2B-000000?logo=apple&logoColor=white" alt="iOS 17+">
+  <img src="https://img.shields.io/badge/Android-11%2B-3DDC84?logo=android&logoColor=white" alt="Android 11+">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-orange" alt="License: PolyForm Noncommercial 1.0.0"></a>
 </p>
 
 No account, server or subscription. Files and notes are encrypted with AES-GCM using a key stored in the iPhone keychain. Requires iOS 17 or later. The app is available in English and Polish. This is a prototype: test it with copies of your data. It has not had a security audit.
@@ -60,4 +67,6 @@ The tests cover file encryption and decryption, duplicates, name conflicts, corr
 
 ## Author and license
 
-Maciej Malinowski - [webglobe.pl](https://webglobe.pl) · [MIT License](LICENSE)
+Maciej Malinowski - [webglobe.pl](https://webglobe.pl) · [PolyForm Noncommercial 1.0.0](LICENSE)
+
+You may use, read and modify the code for noncommercial purposes. Commercial use, including selling the app or products based on it, requires separate permission from the author.

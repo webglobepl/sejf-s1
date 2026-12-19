@@ -5,8 +5,15 @@
 <h1 align="center">Sejf S1</h1>
 
 <p align="center">
-  Lokalny, szyfrowany sejf na pliki i notatki na iPhone’a.<br>
+  Lokalny, szyfrowany sejf na pliki i notatki na iPhone’a i Androida.<br>
+  <b>iPhone</b> · <a href="android/README.md">Android</a><br>
   <b>Polski</b> · <a href="README.en.md">English</a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/iOS-17%2B-000000?logo=apple&logoColor=white" alt="iOS 17+">
+  <img src="https://img.shields.io/badge/Android-11%2B-3DDC84?logo=android&logoColor=white" alt="Android 11+">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-orange" alt="License: PolyForm Noncommercial 1.0.0"></a>
 </p>
 
 Bez konta, serwera i abonamentu. Pliki i notatki są szyfrowane AES-GCM kluczem zapisanym w pęku kluczy iPhone’a. Aplikacja wymaga iOS 17 lub nowszego, obsługuje język polski i angielski. To prototyp: testuj go na kopiach danych. Nie przeszedł audytu bezpieczeństwa.
@@ -60,4 +67,6 @@ Testy obejmują szyfrowanie i odczyt plików, duplikaty, konflikt nazw, uszkodzo
 
 ## Autor i licencja
 
-Maciej Malinowski - [webglobe.pl](https://webglobe.pl) · [Licencja MIT](LICENSE)
+Maciej Malinowski - [webglobe.pl](https://webglobe.pl) · [PolyForm Noncommercial 1.0.0](LICENSE)
+
+Możesz używać, czytać i zmieniać kod w celach niekomercyjnych. Użycie komercyjne, w tym sprzedaż aplikacji lub opartych na niej produktów, wymaga osobnej zgody autora.
