@@ -32,7 +32,7 @@ cd android
 ./gradlew installDebug
 ```
 
-The APK is in `app/build/outputs/apk/debug/`. Build a release version with `./gradlew assembleRelease`. It needs your own signing key. Google Play publishing steps and store texts (in Polish): [`PLAY_STORE.md`](../PLAY_STORE.md).
+The APK is in `app/build/outputs/apk/debug/`. Build a release version with `./gradlew assembleRelease`. It needs your own signing key. Google Play publishing steps and store texts (in Polish): [`PLAY_STORE.md`](../PLAY_STORE.md). Huawei AppGallery: [`HUAWEI_APPGALLERY.md`](../HUAWEI_APPGALLERY.md).
 
 ## How it works
 

@@ -32,7 +32,7 @@ cd android
 ./gradlew installDebug
 ```
 
-Plik APK znajdziesz w `app/build/outputs/apk/debug/`. Wersję do publikacji zbudujesz poleceniem `./gradlew assembleRelease`. Wymaga ona własnego klucza podpisu. Instrukcja publikacji w Google Play i gotowe teksty do sklepu: [`PLAY_STORE.md`](../PLAY_STORE.md).
+Plik APK znajdziesz w `app/build/outputs/apk/debug/`. Wersję do publikacji zbudujesz poleceniem `./gradlew assembleRelease`. Wymaga ona własnego klucza podpisu. Instrukcja publikacji w Google Play i gotowe teksty do sklepu: [`PLAY_STORE.md`](../PLAY_STORE.md). Huawei AppGallery: [`HUAWEI_APPGALLERY.md`](../HUAWEI_APPGALLERY.md).
 
 ## Jak działa
 
