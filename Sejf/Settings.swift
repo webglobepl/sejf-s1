@@ -78,10 +78,14 @@ struct SecretUnlock: View {
                 Button("Open", action: submit).bold().disabled(checking || text.isEmpty)
             }
             if let error { Text(error).foregroundStyle(.red) }
-            Button(LocalizedStringKey(box.kind == .pin ? "Forgot the PIN? Create a new vault" : "Forgot the password? Create a new vault"),
-                   role: .destructive) { resetting = true }
-                .font(.footnote)
-                .padding(.top, 12)
+            VStack(spacing: 2) {
+                Text(LocalizedStringKey(box.kind == .pin ? "Forgot the PIN?" : "Forgot the password?"))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                Button("Create a new vault") { resetting = true }
+                    .font(.footnote.weight(.semibold))
+            }
+            .padding(.top, 20)
         }
         .onAppear { focused = true }
         .alert("Create a new vault?", isPresented: $resetting) {

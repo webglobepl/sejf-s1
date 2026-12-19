@@ -20,7 +20,7 @@ The Android version for Android 11 or later, written in Kotlin and Jetpack Compo
 
 ## Download
 
-**[Download SejfS1-1.0.1.apk](https://github.com/webglobepl/sejf-s1/releases/download/android-v1.0.1/SejfS1-1.0.1.apk)** (all versions: [Releases](https://github.com/webglobepl/sejf-s1/releases)). Open the file on the phone and allow installs from this source. A screen lock is required.
+**[Download SejfS1-1.0.2.apk](https://github.com/webglobepl/sejf-s1/releases/download/android-v1.0.2/SejfS1-1.0.2.apk)** (all versions: [Releases](https://github.com/webglobepl/sejf-s1/releases)). Open the file on the phone and allow installs from this source. A screen lock is required.
 
 ## Building
 

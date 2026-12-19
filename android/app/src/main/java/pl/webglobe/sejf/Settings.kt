@@ -360,8 +360,13 @@ fun SecretUnlock(model: SejfModel, kind: SecretKind) {
         model.secretError?.let {
             Text(it, style = Ios.body, color = Ios.colors.red, textAlign = TextAlign.Center)
         }
-        IosTextButton(stringResource(if (kind == SecretKind.PIN) R.string.forgot_pin else R.string.forgot_password)) {
-            model.resetting = true
+        Column(Modifier.padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                stringResource(if (kind == SecretKind.PIN) R.string.forgot_pin else R.string.forgot_password),
+                style = Ios.footnote,
+                color = Ios.colors.secondary,
+            )
+            IosTextButton(stringResource(R.string.reset_vault)) { model.resetting = true }
         }
     }
 }

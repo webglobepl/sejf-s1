@@ -110,6 +110,6 @@
     <string name="secret_saved">Saved. From now on the vault also asks for this code.</string>
     <string name="secret_removed">Turned off. The vault opens with the phone lock only.</string>
     <string name="secret_failed">Could not save the change.</string>
-    <string name="forgot_pin">Forgot the PIN? Create a new vault</string>
-    <string name="forgot_password">Forgot the password? Create a new vault</string>
+    <string name="forgot_pin">Forgot the PIN?</string>
+    <string name="forgot_password">Forgot the password?</string>
 </resources>

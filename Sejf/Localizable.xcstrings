@@ -381,22 +381,22 @@
         }
       }
     },
-    "Forgot the password? Create a new vault" : {
+    "Forgot the password?" : {
       "localizations" : {
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie pamiętasz hasła? Utwórz nowy sejf"
+            "value" : "Nie pamiętasz hasła?"
           }
         }
       }
     },
-    "Forgot the PIN? Create a new vault" : {
+    "Forgot the PIN?" : {
       "localizations" : {
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie pamiętasz PIN-u? Utwórz nowy sejf"
+            "value" : "Nie pamiętasz PIN-u?"
           }
         }
       }
