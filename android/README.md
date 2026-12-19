@@ -18,6 +18,10 @@
 
 Wersja na Androida 11 lub nowszego, napisana w Kotlinie i Jetpack Compose. Wygląd odpowiada wersji na iPhone’a. Domyślnie działa tryb ciemny, a przełącznik jasny/ciemny jest w prawym górnym rogu. Aplikacja obsługuje język polski i angielski. To prototyp: testuj go na kopiach danych. Nie przeszedł audytu bezpieczeństwa.
 
+## Pobieranie
+
+**[Pobierz SejfS1-1.0.apk](https://github.com/webglobepl/sejf-s1/releases/download/android-v1.0/SejfS1-1.0.apk)** (wszystkie wersje: [Releases](https://github.com/webglobepl/sejf-s1/releases)). Otwórz plik na telefonie i zezwól na instalację z tego źródła. Wymagana jest blokada ekranu.
+
 ## Budowanie
 
 Wymagane są JDK 17 i Android SDK (platforma 36).

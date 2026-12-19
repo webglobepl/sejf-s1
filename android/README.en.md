@@ -18,6 +18,10 @@
 
 The Android version for Android 11 or later, written in Kotlin and Jetpack Compose. It looks like the iPhone version. Dark mode is the default, with a light/dark switch in the top right corner. The app is available in English and Polish. This is a prototype: test it with copies of your data. It has not had a security audit.
 
+## Download
+
+**[Download SejfS1-1.0.apk](https://github.com/webglobepl/sejf-s1/releases/download/android-v1.0/SejfS1-1.0.apk)** (all versions: [Releases](https://github.com/webglobepl/sejf-s1/releases)). Open the file on the phone and allow installs from this source. A screen lock is required.
+
 ## Building
 
 You need JDK 17 and the Android SDK (platform 36).
