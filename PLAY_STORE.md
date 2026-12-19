@@ -83,6 +83,7 @@ Sejf S1 to prosty, lokalny sejf na pliki i notatki. Wszystko zostaje na Twoim te
 • Dodawanie plików z innych aplikacji przez „Udostępnij”
 • Podgląd zdjęć, plików PDF i tekstu bez wyjmowania ich z sejfu oraz eksport, gdy jest potrzebny
 • Szyfrowane notatki z automatycznym zapisem
+• Opcjonalny własny PIN lub hasło sejfu
 • Automatyczna blokada po przejściu aplikacji w tło, ukryta zawartość na liście ostatnich aplikacji
 • Tryb ciemny i jasny
 • Bez konta, internetu, reklam i śledzenia
@@ -110,6 +111,7 @@ Sejf S1 is a simple, local vault for files and notes. Everything stays on your p
 • Add files from other apps with “Share”
 • Preview photos, PDF files and text without taking them out of the vault, and export when you need to
 • Encrypted notes that save automatically
+• Optional vault PIN or password
 • Locks automatically when the app goes to the background, and hides its contents in recent apps
 • Dark and light mode
 • No account, no internet, no ads, no tracking
