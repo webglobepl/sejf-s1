@@ -18,6 +18,17 @@
 
 Bez konta, serwera i abonamentu. Pliki i notatki są szyfrowane AES-GCM kluczem zapisanym w pęku kluczy iPhone’a. Aplikacja wymaga iOS 17 lub nowszego, obsługuje język polski i angielski. Kod przeszedł przegląd bezpieczeństwa w grudniu 2026 r., a znalezione problemy poprawiono w wersji 1.0.1. Nie był to audyt niezależnej firmy, więc ważne dane trzymaj też w kopii poza sejfem.
 
+## Zrzuty ekranu z Androida
+
+<p align="center">
+  <a href="android/play/screenshots/pl/1-odblokowanie.png"><img src="android/play/screenshots/pl/1-odblokowanie.png" width="21%" alt="Odblokowanie sejfu"></a>
+  <a href="android/play/screenshots/pl/2-sejf.png"><img src="android/play/screenshots/pl/2-sejf.png" width="21%" alt="Pliki i notatki"></a>
+  <a href="android/play/screenshots/pl/3-podglad-pdf.png"><img src="android/play/screenshots/pl/3-podglad-pdf.png" width="21%" alt="Podgląd PDF"></a>
+  <a href="android/play/screenshots/pl/4-notatka.png"><img src="android/play/screenshots/pl/4-notatka.png" width="21%" alt="Edycja notatki"></a>
+</p>
+
+[Wszystkie zrzuty i grafiki promocyjne](media/) · [Strona aplikacji](https://www.webglobe.pl/aplikacje/sejf-s1/)
+
 ## Szybki start
 
 1. Otwórz `SejfS1.xcodeproj` w Xcode i dodaj swoje konto Apple w ustawieniach Xcode.

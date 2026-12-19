@@ -18,6 +18,17 @@
 
 No account, server or subscription. Files and notes are encrypted with AES-GCM using a key stored in the iPhone keychain. Requires iOS 17 or later. The app is available in English and Polish. The code went through a security review in December 2026, and the issues found were fixed in version 1.0.1. This was not an audit by an independent firm, so keep a copy of important data outside the vault too.
 
+## Android screenshots
+
+<p align="center">
+  <a href="android/play/screenshots/en/1-unlock.png"><img src="android/play/screenshots/en/1-unlock.png" width="21%" alt="Unlocking the vault"></a>
+  <a href="android/play/screenshots/en/2-vault.png"><img src="android/play/screenshots/en/2-vault.png" width="21%" alt="Files and notes"></a>
+  <a href="android/play/screenshots/en/3-pdf-preview.png"><img src="android/play/screenshots/en/3-pdf-preview.png" width="21%" alt="PDF preview"></a>
+  <a href="android/play/screenshots/en/4-note.png"><img src="android/play/screenshots/en/4-note.png" width="21%" alt="Editing a note"></a>
+</p>
+
+[All six screenshots](android/play/screenshots/en/) · [Promotional graphics in Polish](media/)
+
 ## Quick start
 
 1. Open `SejfS1.xcodeproj` in Xcode and add your Apple Account in Xcode settings.
