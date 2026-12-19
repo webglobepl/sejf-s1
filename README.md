@@ -18,6 +18,8 @@ Bez konta, serwera i abonamentu. Pliki i notatki są szyfrowane AES-GCM kluczem 
 3. Podłącz iPhone’a z ustawionym kodem, wybierz go jako cel i kliknij **Run**. Jeśli iOS poprosi, włącz tryb deweloperski.
 4. Darmowy profil wygasa po 7 dniach. Uruchom projekt ponownie z Xcode, bez usuwania aplikacji, a dane zostaną zachowane.
 
+Publikacja w App Store jako aplikacja niepubliczna: [APP_STORE.md](APP_STORE.md). Polityka prywatności: [PRIVACY.md](PRIVACY.md).
+
 ## Jak używać
 
 - **Dodanie pliku:** „Przenieś do sejfu” → wybierz plik → „Przenieś” albo „Tylko skopiuj”.

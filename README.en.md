@@ -18,6 +18,8 @@ No account, server or subscription. Files and notes are encrypted with AES-GCM u
 3. Connect an iPhone that has a passcode, select it as the run destination and click **Run**. Turn on Developer Mode if iOS asks.
 4. A free provisioning profile expires after 7 days. Run the project from Xcode again without deleting the app, and your data is kept.
 
+Publishing as an unlisted App Store app (in Polish): [APP_STORE.md](APP_STORE.md). Privacy policy: [PRIVACY.md](PRIVACY.md#english).
+
 ## How to use
 
 - **Add a file:** “Move to Vault” → choose a file → “Move” or “Copy only”.
