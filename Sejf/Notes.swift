@@ -6,6 +6,7 @@ struct NotesSection: View {
     @State private var editing: Vault.Note?
     @State private var removing: Vault.Note?
     @State private var error = ""
+    @Environment(\.scenePhase) private var phase
 
     var body: some View {
         Section("Notes (\(notes.count))") {
@@ -30,6 +31,7 @@ struct NotesSection: View {
             if !error.isEmpty { Text(error).font(.footnote).foregroundStyle(.red) }
         }
         .onAppear { reload() }
+        .onChange(of: phase) { _, value in if value != .active { removing = nil } }
         .sheet(item: $editing, onDismiss: reload) { note in
             NoteEditor(vault: vault, initial: note)
         }
@@ -74,10 +76,12 @@ struct NoteEditor: View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 12) {
                 TextField("Title", text: $draft.title)
+                    .privateText()
                     .font(.title2.bold()).focused($titleFocused)
                     .submitLabel(.next).onSubmit { bodyFocused = true }
                 Divider()
                 TextEditor(text: $draft.text)
+                    .privateText()
                     .focused($bodyFocused)
                     .accessibilityLabel(Text("Note text"))
                     .overlay(alignment: .topLeading) {

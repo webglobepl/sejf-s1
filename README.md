@@ -16,7 +16,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-orange" alt="License: PolyForm Noncommercial 1.0.0"></a>
 </p>
 
-Bez konta, serwera i abonamentu. Pliki i notatki są szyfrowane AES-GCM kluczem zapisanym w pęku kluczy iPhone’a. Aplikacja wymaga iOS 17 lub nowszego, obsługuje język polski i angielski. To prototyp: testuj go na kopiach danych. Nie przeszedł audytu bezpieczeństwa.
+Bez konta, serwera i abonamentu. Pliki i notatki są szyfrowane AES-GCM kluczem zapisanym w pęku kluczy iPhone’a. Aplikacja wymaga iOS 17 lub nowszego, obsługuje język polski i angielski. Kod przeszedł przegląd bezpieczeństwa w grudniu 2026 r., a znalezione problemy poprawiono w wersji 1.0.1. Nie był to audyt niezależnej firmy, więc ważne dane trzymaj też w kopii poza sejfem.
 
 ## Szybki start
 
@@ -34,6 +34,7 @@ Publikacja w App Store jako aplikacja niepubliczna: [APP_STORE.md](APP_STORE.md)
 - **Podgląd i eksport:** stuknij nazwę pliku, aby otworzyć podgląd. Menu „…” pozwala wyeksportować lub usunąć plik.
 - **Notatki:** „Nowa notatka”. Zmiany zapisują się automatycznie. Aby usunąć notatkę, przesuń ją w lewo.
 - **Blokada:** „Zablokuj” albo przejście aplikacji w tło.
+- **PIN lub hasło sejfu (opcjonalne):** Ustawienia (ikona koła zębatego) → „Ustaw PIN” (co najmniej 6 cyfr) albo „Ustaw hasło” (co najmniej 8 znaków). Sejf otworzy się dopiero po Face ID lub kodzie iPhone’a i podaniu tego kodu. Zapomniany kod oznacza utratę zawartości sejfu.
 
 ## Co dzieje się z oryginałem
 
@@ -47,11 +48,14 @@ Publikacja w App Store jako aplikacja niepubliczna: [APP_STORE.md](APP_STORE.md)
 ## Bezpieczeństwo i ograniczenia
 
 - Szyfrowane są nazwy plików, ich zawartość oraz tytuły i treść notatek. Duże pliki są przetwarzane w blokach po 1 MiB. Widoczne mogą pozostać rozmiary, liczba plików i daty.
-- Klucz jest przypisany do urządzenia. Każdy, kto zna kod iPhone’a, może odblokować sejf.
+- Klucz jest przypisany do urządzenia. Bez własnego PIN-u lub hasła każdy, kto zna kod iPhone’a, może odblokować sejf. Z PIN-em lub hasłem klucz w pęku kluczy jest dodatkowo zaszyfrowany kluczem wyprowadzonym z kodu (PBKDF2-HMAC-SHA256, 600 000 iteracji), a po 5 błędnych próbach kolejne są wstrzymywane na coraz dłużej.
+- Zapis plików i notatek kończy się pełną synchronizacją z dyskiem (`F_FULLFSYNC`), zanim oryginał trafi do kosza.
+- Alerty z nazwami plików i notatek zamykają się, gdy aplikacja traci aktywność, więc nie trafiają do podglądu w przełączniku aplikacji. Tekst skopiowany z sejfu nie trafia do schowka na innych urządzeniach i jest usuwany przy blokadzie. Klawiatury innych firm i narzędzia pisania Apple Intelligence są w aplikacji wyłączone.
 - Sejf nie ma kopii zapasowej ani odzyskiwania klucza. Usunięcie aplikacji, utrata telefonu albo wyłączenie kodu oznacza utratę danych. Zachowaj osobną bezpieczną kopię.
 - Podgląd i eksport tworzą odszyfrowaną kopię w prywatnym katalogu tymczasowym aplikacji. Sejf usuwa ją po zamknięciu, zablokowaniu albo przy następnym uruchomieniu. Wyeksportowany plik nie jest już chroniony.
 - Rozmiar pliku ogranicza tylko wolne miejsce. Podczas importu pozostaw aplikację na ekranie.
-- Uszkodzenie nagłówka jednego zaszyfrowanego pliku może uniemożliwić wyświetlenie listy.
+- Uszkodzony plik lub notatka trafia do sekcji „Uszkodzone elementy”, skąd można go usunąć. Reszta sejfu działa normalnie. Jeśli klucz przepadnie (np. po wyłączeniu kodu iPhone’a), aplikacja to wyjaśnia i pozwala założyć nowy sejf.
+- Szyfrowanie wykrywa każdą zmianę w pliku, ale nie wykrywa podmiany całego pliku lub notatki na jej starszą wersję ani usunięcia pliku przez kogoś z dostępem do danych aplikacji.
 
 ## Języki
 
@@ -60,10 +64,10 @@ Teksty bazowe w kodzie są po angielsku. Tłumaczenie polskie znajduje się w `S
 ## Testy na macOS
 
 ```sh
-swiftc -warnings-as-errors Sejf/Vault.swift Tests/main.swift -o /tmp/sejf-s1-tests && /tmp/sejf-s1-tests; rm -f /tmp/sejf-s1-tests
+swiftc -warnings-as-errors Sejf/Vault.swift Sejf/Secret.swift Tests/main.swift -o /tmp/sejf-s1-tests && /tmp/sejf-s1-tests; rm -f /tmp/sejf-s1-tests
 ```
 
-Testy obejmują szyfrowanie i odczyt plików, duplikaty, konflikt nazw, uszkodzone dane, anulowanie oraz notatki.
+Testy obejmują szyfrowanie i odczyt plików, duplikaty, konflikt nazw, uszkodzone dane, uszkodzone elementy obok poprawnych, limit rozmiaru notatek, anulowanie, notatki oraz PIN i hasło sejfu.
 
 ## Autor i licencja
 

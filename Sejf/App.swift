@@ -2,10 +2,20 @@ import QuickLook
 import SwiftUI
 import UniformTypeIdentifiers
 
+final class AppDelegate: NSObject, UIApplicationDelegate {
+    func application(_ application: UIApplication,
+                     shouldAllowExtensionPointIdentifier extensionPointIdentifier: UIApplication.ExtensionPointIdentifier) -> Bool {
+        extensionPointIdentifier != .keyboard
+    }
+}
+
 @main
 struct SejfApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
+
     init() {
         try? FileManager.default.removeItem(at: Export.root)
+        Inbox.clear(olderThan: 600)
         if let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first {
             Vault.discardInterruptedImports(in: base.appendingPathComponent("S1"))
         }
@@ -23,11 +33,16 @@ struct Home: View {
     @State private var failed = false
     @State private var session = UUID()
     @State private var incoming: URL?
+    @State private var secret: SecretBox?
+    @State private var asking: (box: SecretBox, folder: URL)?
+    @State private var keyLost = false
+    @State private var resetting = false
+    @State private var copied: Int?
 
     var body: some View {
         ZStack {
             if let vault {
-                Contents(vault: vault, incoming: $incoming) { lock() }
+                Contents(vault: vault, secret: $secret, incoming: $incoming) { lock() }
                     .opacity(phase == .active ? 1 : 0)
             } else {
                 VStack(spacing: 24) {
@@ -38,18 +53,43 @@ struct Home: View {
                     if incoming != nil {
                         Text("Unlock the vault to add the file.").font(.callout)
                     }
-                    Button("Unlock") {
-                        busy = true
-                        let token = session
-                        Task {
-                            defer { busy = false }
-                            do {
-                                let opened = try await unlock()
-                                if session == token { self.vault = opened }
-                            } catch { failed = true }
+                    if let asking {
+                        SecretUnlock(box: asking.box, folder: asking.folder) { opened in
+                            secret = asking.box
+                            self.asking = nil
+                            vault = opened
+                        } cancel: {
+                            self.asking = nil
                         }
-                    }.buttonStyle(.borderedProminent).disabled(busy)
+                    } else {
+                        Button("Unlock") {
+                            busy = true
+                            failed = false
+                            keyLost = false
+                            let token = session
+                            Task {
+                                defer { busy = false }
+                                do {
+                                    let result = try await unlock()
+                                    guard session == token else { return }
+                                    switch result {
+                                    case let .opened(opened, box):
+                                        secret = box
+                                        vault = opened
+                                    case let .needsSecret(box, folder):
+                                        asking = (box, folder)
+                                    }
+                                } catch UnlockFailure.keyLost {
+                                    keyLost = true
+                                } catch { failed = true }
+                            }
+                        }.buttonStyle(.borderedProminent).disabled(busy)
+                    }
                     if failed { Text("Could not open the vault. Make sure this iPhone has a passcode.") }
+                    if keyLost {
+                        Text("The vault key is no longer available, for example because the iPhone passcode was turned off. The encrypted data cannot be recovered.")
+                        Button("Create a new vault", role: .destructive) { resetting = true }
+                    }
                     Text("Unlock with biometrics or the iPhone passcode.\nData stays only on this device, without backup.")
                         .font(.footnote).foregroundStyle(.secondary)
                     Text(verbatim: "Maciej Malinowski - webglobe.pl").font(.caption).foregroundStyle(.secondary)
@@ -57,6 +97,24 @@ struct Home: View {
             }
         }
         .tint(.teal)
+        .alert("Create a new vault?", isPresented: $resetting) {
+            Button("Delete and create", role: .destructive) {
+                do {
+                    try Keychain.reset()
+                    keyLost = false
+                } catch { failed = true }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("All encrypted files and notes in this vault will be deleted. Without the old key they cannot be recovered.")
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIPasteboard.changedNotification)) { _ in
+            let board = UIPasteboard.general
+            guard vault != nil, phase == .active, board.changeCount != copied else { return }
+            let items = board.items
+            board.setItems(items, options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(600)])
+            copied = board.changeCount
+        }
         .onOpenURL { url in
             guard url.isFileURL, !url.hasDirectoryPath else { return }
             incoming = url
@@ -71,7 +129,14 @@ struct Home: View {
         Inbox.clear()
         session = UUID()
         vault = nil
+        secret = nil
+        asking = nil
         failed = false
+        resetting = false
+        if let copied, UIPasteboard.general.changeCount == copied {
+            UIPasteboard.general.items = []
+        }
+        copied = nil
     }
 }
 
@@ -161,13 +226,29 @@ enum Inbox {
     static func clear() {
         for folder in folders { try? FileManager.default.removeItem(at: folder) }
     }
+
+    static func clear(olderThan age: TimeInterval) {
+        let manager = FileManager.default
+        for folder in folders {
+            guard let files = try? manager.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.creationDateKey]) else { continue }
+            for file in files {
+                let created = (try? file.resourceValues(forKeys: [.creationDateKey]).creationDate) ?? .distantPast
+                if Date().timeIntervalSince(created) > age { try? manager.removeItem(at: file) }
+            }
+        }
+    }
 }
 
 struct Contents: View {
     let vault: Vault
+    @Binding var secret: SecretBox?
     @Binding var incoming: URL?
     let lock: () -> Void
+    @Environment(\.scenePhase) private var phase
     @State private var entries: [Vault.Entry] = []
+    @State private var damaged: [URL] = []
+    @State private var removingDamaged: URL?
+    @State private var settings = false
     @State private var importing = false
     @State private var selectedSource: URL?
     @State private var copyOnly = false
@@ -241,9 +322,14 @@ struct Contents: View {
                         }
                     }
                 }.disabled(worker != nil)
+                damagedSection
             }
+            .modifier(Extras(contents: self))
             .navigationTitle(Text(verbatim: "Sejf S1"))
-            .toolbar { Button("Lock", systemImage: "lock.fill", action: lock) }
+            .toolbar {
+                Button("Settings", systemImage: "gearshape") { settings = true }.disabled(worker != nil)
+                Button("Lock", systemImage: "lock.fill", action: lock)
+            }
             .onAppear { attempt { try reload() } }
             .onChange(of: incoming, initial: true) { _, url in
                 guard let url else { return }
@@ -305,6 +391,57 @@ struct Contents: View {
                 Button("Cancel", role: .cancel) {}
             } message: { entry in Text(entry.name) }
         }
+    }
+
+    @ViewBuilder private var damagedSection: some View {
+        if !damaged.isEmpty {
+            Section {
+                ForEach(damaged, id: \.self) { url in
+                    Button {
+                        removingDamaged = url
+                    } label: {
+                        Label(LocalizedStringKey(url.pathExtension == "s1note" ? "Damaged note" : "Damaged file"),
+                              systemImage: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.red)
+                    }
+                }
+            } header: {
+                Text("Damaged items (\(damaged.count))")
+            } footer: {
+                Text("These items could not be decrypted. They may be corrupted or were not created with this vault key.")
+            }.disabled(worker != nil)
+        }
+    }
+
+    private struct Extras: ViewModifier {
+        let contents: Contents
+
+        func body(content: Content) -> some View {
+            contents.extras(content)
+        }
+    }
+
+    fileprivate func extras<V: View>(_ content: V) -> some View {
+        content
+            .sheet(isPresented: $settings) { SettingsView(vault: vault, secret: $secret) }
+            .onChange(of: phase) { _, value in
+                guard value != .active else { return }
+                if let url = selectedSource { Inbox.discard(url) }
+                selectedSource = nil
+                pending = nil
+                removingDamaged = nil
+                if exporting { exporting = false; clearExport() }
+            }
+            .alert("Remove the damaged item?", isPresented: Binding(
+                get: { removingDamaged != nil }, set: { if !$0 { removingDamaged = nil } }
+            ), presenting: removingDamaged) { url in
+                Button("Remove", role: .destructive) {
+                    attempt { try Vault.removeDamaged(url, in: vault.folder); try reload() }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: { _ in
+                Text("These items could not be decrypted. They may be corrupted or were not created with this vault key.")
+            }
     }
 
     private func importFile(_ url: URL, move: Bool) {
@@ -398,7 +535,9 @@ struct Contents: View {
 
     private func reload() throws {
         loaded = false
-        entries = try vault.entries()
+        let listing = try vault.listing()
+        entries = listing.entries
+        damaged = listing.damaged + ((try? vault.noteListing().damaged) ?? [])
         loaded = true
     }
 

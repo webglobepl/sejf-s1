@@ -27,7 +27,8 @@ for size in [0, 1, chunk - 1, chunk, chunk + 1, 25 * chunk, 25 * chunk + 1, 64 *
         precondition(restored == data)
         rejects { try vault.export(entry, to: target) }
         try manager.removeItem(at: target)
-        rejects { _ = try Vault(folder: root, key: SymmetricKey(size: .bits256)).entries() }
+        let foreign = try Vault(folder: root, key: SymmetricKey(size: .bits256)).listing()
+        precondition(foreign.entries.isEmpty && foreign.damaged == [entry.id])
         var bytes = try Data(contentsOf: entry.id)
         precondition(bytes.range(of: Data(entry.name.utf8)) == nil)
         func damaged(_ record: Data) throws {
@@ -139,13 +140,77 @@ note.text = "Nowa treść"
 try vault.saveNote(note)
 let edited = try vault.notes()
 precondition(edited == [note])
-rejects { _ = try Vault(folder: root, key: SymmetricKey(size: .bits256)).notes() }
+let check1 = try Vault(folder: root, key: SymmetricKey(size: .bits256)).noteListing().damaged.map(\.lastPathComponent) == [noteFile.lastPathComponent]
+precondition(check1)
 rejects { try vault.saveNote(Vault.Note()) }
 var broken = try Data(contentsOf: noteFile)
 broken[0] ^= 1
 try broken.write(to: noteFile)
-rejects { _ = try vault.notes() }
+let check2 = try vault.notes().isEmpty && vault.noteListing().damaged.map(\.lastPathComponent) == [noteFile.lastPathComponent]
+precondition(check2)
 try vault.deleteNote(note.id)
 let remaining = try vault.notes()
 precondition(remaining.isEmpty && manager.fileExists(atPath: oldURL.path))
 print("OK encrypted note, edit, wrong key, corruption, delete")
+
+do {
+    let key = SymmetricKey(size: .bits256)
+    let box = try SecretBox.seal(key, kind: .pin, secret: "123456")
+    precondition(box.data.count == SecretBox.size)
+    let parsed = SecretBox(data: box.data)!
+    precondition(parsed.kind == .pin && parsed.iterations == SecretBox.iterations)
+    let check3 = try parsed.open("123456").withUnsafeBytes { Data($0) } == key.withUnsafeBytes { Data($0) }
+    precondition(check3)
+    do { _ = try parsed.open("123457"); fatalError("Expected wrong secret") } catch is WrongSecret {}
+    let changed = SecretBox(kind: .password, iterations: parsed.iterations, salt: parsed.salt, box: parsed.box)
+    do { _ = try changed.open("123456"); fatalError("Expected wrong secret") } catch is WrongSecret {}
+    precondition(SecretBox(data: box.data.dropLast()) == nil)
+    precondition(SecretKind.pin.accepts("123456") && !SecretKind.pin.accepts("12345") && !SecretKind.pin.accepts("12345a"))
+    precondition(SecretKind.password.accepts("abcdefgh") && !SecretKind.password.accepts("abcdefg"))
+}
+
+do {
+    let folder = root.appendingPathComponent("damaged")
+    try manager.createDirectory(at: folder, withIntermediateDirectories: true)
+    let damagedVault = Vault(folder: folder, key: SymmetricKey(size: .bits256))
+    let good = root.appendingPathComponent("dobry.txt")
+    try Data([1, 2, 3]).write(to: good)
+    try damagedVault.store(good)
+    let note = Vault.Note(title: "Notatka")
+    try damagedVault.saveNote(note)
+    let junk = folder.appendingPathComponent(UUID().uuidString + ".s1")
+    try Data(repeating: 7, count: 100).write(to: junk)
+    let empty = folder.appendingPathComponent(UUID().uuidString + ".s1")
+    try Data().write(to: empty)
+    let directory = folder.appendingPathComponent(UUID().uuidString + ".s1")
+    try manager.createDirectory(at: directory, withIntermediateDirectories: true)
+    let badNote = folder.appendingPathComponent(UUID().uuidString + ".s1note")
+    try Data(repeating: 3, count: 64).write(to: badNote)
+    let hugeNote = folder.appendingPathComponent(UUID().uuidString + ".s1note")
+    manager.createFile(atPath: hugeNote.path, contents: nil)
+    let handle = try FileHandle(forWritingTo: hugeNote)
+    try handle.truncate(atOffset: UInt64(Vault.maximumNoteSize + 1))
+    try handle.close()
+    let listing = try damagedVault.listing()
+    precondition(listing.entries.map(\.name) == ["dobry.txt"])
+    precondition(Set(listing.damaged.map(\.lastPathComponent)) == Set([junk, empty, directory].map(\.lastPathComponent)))
+    let notes = try damagedVault.noteListing()
+    precondition(notes.notes == [note])
+    precondition(Set(notes.damaged.map(\.lastPathComponent)) == Set([badNote, hugeNote].map(\.lastPathComponent)))
+    rejects { try damagedVault.saveNote(Vault.Note(text: String(repeating: "x", count: Vault.maximumNoteSize))) }
+    let other = root.appendingPathComponent("inny.txt")
+    try Data([4, 5, 6]).write(to: other)
+    let check4 = try !damagedVault.store(other).duplicate
+    precondition(check4)
+    rejects { try Vault.removeDamaged(good, in: folder) }
+    try Vault.removeDamaged(junk, in: folder)
+    try Vault.removeDamaged(badNote, in: folder)
+    precondition(!manager.fileExists(atPath: junk.path) && !manager.fileExists(atPath: badNote.path))
+    let check5 = try damagedVault.entries().count == 2
+    precondition(check5)
+    let partial = folder.appendingPathComponent(UUID().uuidString + ".s1note.partial")
+    try Data().write(to: partial)
+    Vault.discardInterruptedImports(in: folder)
+    precondition(!manager.fileExists(atPath: partial.path))
+}
+print("Secret and damaged item tests passed")

@@ -8,6 +8,8 @@
 
 /* Begin PBXBuildFile section */
 		000000000000000000000015 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000012 /* App.swift */; };
+		000000000000000000000041 /* Secret.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000040 /* Secret.swift */; };
+		000000000000000000000043 /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000042 /* Settings.swift */; };
 		000000000000000000000016 /* Vault.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000013 /* Vault.swift */; };
 		000000000000000000000017 /* Unlock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000014 /* Unlock.swift */; };
 		000000000000000000000021 /* Notes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000020 /* Notes.swift */; };
@@ -20,6 +22,8 @@
 /* Begin PBXFileReference section */
 		000000000000000000000009 /* SejfS1.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = SejfS1.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		000000000000000000000012 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
+		000000000000000000000040 /* Secret.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Secret.swift; sourceTree = "<group>"; };
+		000000000000000000000042 /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
 		000000000000000000000013 /* Vault.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vault.swift; sourceTree = "<group>"; };
 		000000000000000000000014 /* Unlock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Unlock.swift; sourceTree = "<group>"; };
 		000000000000000000000020 /* Notes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notes.swift; sourceTree = "<group>"; };
@@ -51,6 +55,8 @@
 			isa = PBXGroup;
 			children = (
 				000000000000000000000012 /* App.swift */,
+				000000000000000000000040 /* Secret.swift */,
+				000000000000000000000042 /* Settings.swift */,
 				000000000000000000000013 /* Vault.swift */,
 				000000000000000000000014 /* Unlock.swift */,
 				000000000000000000000020 /* Notes.swift */,
@@ -114,6 +120,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				000000000000000000000015 /* App.swift in Sources */,
+				000000000000000000000041 /* Secret.swift in Sources */,
+				000000000000000000000043 /* Settings.swift in Sources */,
 				000000000000000000000016 /* Vault.swift in Sources */,
 				000000000000000000000017 /* Unlock.swift in Sources */,
 				000000000000000000000021 /* Notes.swift in Sources */,
@@ -169,7 +177,8 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = 4FLUR6329C;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Sejf/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Sejf S1";
@@ -179,7 +188,7 @@
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = pl.webglobe.SejfS1;
 				PRODUCT_NAME = SejfS1;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -192,7 +201,8 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = 4FLUR6329C;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Sejf/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Sejf S1";
@@ -202,7 +212,7 @@
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = pl.webglobe.SejfS1;
 				PRODUCT_NAME = SejfS1;
 				SWIFT_EMIT_LOC_STRINGS = YES;

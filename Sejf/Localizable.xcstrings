@@ -11,6 +11,16 @@
         }
       }
     },
+    "All encrypted files and notes in this vault will be deleted. Without the old key they cannot be recovered." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystkie zaszyfrowane pliki i notatki z tego sejfu zostaną usunięte. Bez starego klucza nie da się ich odzyskać."
+          }
+        }
+      }
+    },
     "An empty note does not replace saved text. To delete a note, swipe left on it in the list." : {
       "localizations" : {
         "pl" : {
@@ -27,6 +37,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trwa inna operacja. Otwórz plik ponownie po jej zakończeniu."
+          }
+        }
+      }
+    },
+    "At least 6 digits." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co najmniej 6 cyfr."
+          }
+        }
+      }
+    },
+    "At least 8 characters." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co najmniej 8 znaków."
           }
         }
       }
@@ -57,6 +87,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Anulowanie…"
+          }
+        }
+      }
+    },
+    "Change PIN or password" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmień PIN lub hasło"
+          }
+        }
+      }
+    },
+    "Change the vault code" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmień kod sejfu"
           }
         }
       }
@@ -151,12 +201,102 @@
         }
       }
     },
+    "Could not save the change." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zapisać zmiany."
+          }
+        }
+      }
+    },
+    "Create a new vault" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utwórz nowy sejf"
+          }
+        }
+      }
+    },
+    "Create a new vault?" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utworzyć nowy sejf?"
+          }
+        }
+      }
+    },
+    "Current password" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obecne hasło"
+          }
+        }
+      }
+    },
+    "Current PIN" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obecny PIN"
+          }
+        }
+      }
+    },
+    "Damaged file" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uszkodzony plik"
+          }
+        }
+      }
+    },
+    "Damaged items (%lld)" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uszkodzone elementy (%lld)"
+          }
+        }
+      }
+    },
+    "Damaged note" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uszkodzona notatka"
+          }
+        }
+      }
+    },
     "Delete" : {
       "localizations" : {
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usuń"
+          }
+        }
+      }
+    },
+    "Delete and create" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń i utwórz"
           }
         }
       }
@@ -201,12 +341,52 @@
         }
       }
     },
+    "Enter the vault password" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podaj hasło sejfu"
+          }
+        }
+      }
+    },
+    "Enter the vault PIN" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podaj PIN sejfu"
+          }
+        }
+      }
+    },
     "Export without encryption" : {
       "localizations" : {
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eksportuj bez szyfrowania"
+          }
+        }
+      }
+    },
+    "iOS cannot preview this format." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS nie obsługuje podglądu tego formatu."
+          }
+        }
+      }
+    },
+    "iOS is moving the original to the trash…" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS przenosi oryginał do kosza…"
           }
         }
       }
@@ -261,6 +441,26 @@
         }
       }
     },
+    "New password" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowe hasło"
+          }
+        }
+      }
+    },
+    "New PIN" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowy PIN"
+          }
+        }
+      }
+    },
     "Not enough free space. Free up space and try again." : {
       "localizations" : {
         "pl" : {
@@ -301,6 +501,26 @@
         }
       }
     },
+    "Off (passcode only)" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyłączony (tylko kod iPhone’a)"
+          }
+        }
+      }
+    },
+    "Open" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz"
+          }
+        }
+      }
+    },
     "Open Sejf S1" : {
       "localizations" : {
         "pl" : {
@@ -337,6 +557,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opcje pliku %@"
+          }
+        }
+      }
+    },
+    "Password" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasło"
+          }
+        }
+      }
+    },
+    "Password is on" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasło włączone"
+          }
+        }
+      }
+    },
+    "PIN" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN"
+          }
+        }
+      }
+    },
+    "PIN is on" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN włączony"
           }
         }
       }
@@ -391,6 +651,36 @@
         }
       }
     },
+    "Remove the damaged item?" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usunąć uszkodzony element?"
+          }
+        }
+      }
+    },
+    "Repeat" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powtórz"
+          }
+        }
+      }
+    },
+    "Save" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisz"
+          }
+        }
+      }
+    },
     "Saved in the vault" : {
       "localizations" : {
         "pl" : {
@@ -411,12 +701,62 @@
         }
       }
     },
+    "Saved. From now on the vault also asks for this code." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisano. Od teraz sejf prosi też o ten kod."
+          }
+        }
+      }
+    },
+    "Set password" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustaw hasło"
+          }
+        }
+      }
+    },
+    "Set PIN" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustaw PIN"
+          }
+        }
+      }
+    },
+    "Settings" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustawienia"
+          }
+        }
+      }
+    },
     "Start writing…" : {
       "localizations" : {
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wpisz treść…"
+          }
+        }
+      }
+    },
+    "The codes do not match." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kody się nie zgadzają."
           }
         }
       }
@@ -481,6 +821,36 @@
         }
       }
     },
+    "The vault key is no longer available, for example because the iPhone passcode was turned off. The encrypted data cannot be recovered." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klucz sejfu nie jest już dostępny, na przykład po wyłączeniu kodu iPhone’a. Zaszyfrowanych danych nie da się odzyskać."
+          }
+        }
+      }
+    },
+    "The vault opens only after you unlock the iPhone and enter this code. If you forget it, the contents of the vault cannot be recovered." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sejf otworzy się dopiero po odblokowaniu iPhone’a i podaniu tego kodu. Jeśli go zapomnisz, zawartości sejfu nie da się odzyskać."
+          }
+        }
+      }
+    },
+    "These items could not be decrypted. They may be corrupted or were not created with this vault key." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tych elementów nie da się odszyfrować. Mogą być uszkodzone albo nie zostały utworzone tym kluczem sejfu."
+          }
+        }
+      }
+    },
     "This file is already in the vault as “%@”." : {
       "localizations" : {
         "pl" : {
@@ -497,6 +867,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tytuł"
+          }
+        }
+      }
+    },
+    "Too many attempts. Try again in %lld s." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zbyt wiele prób. Spróbuj ponownie za %lld s."
+          }
+        }
+      }
+    },
+    "Turn off" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyłącz"
+          }
+        }
+      }
+    },
+    "Turn off PIN or password" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyłącz PIN lub hasło"
+          }
+        }
+      }
+    },
+    "Turned off. The vault opens with the iPhone passcode only." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyłączono. Sejf otwiera się tylko kodem iPhone’a."
+          }
+        }
+      }
+    },
+    "Type" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rodzaj"
           }
         }
       }
@@ -541,6 +961,16 @@
         }
       }
     },
+    "Vault PIN or password" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN lub hasło sejfu"
+          }
+        }
+      }
+    },
     "Verifying the copy…" : {
       "localizations" : {
         "pl" : {
@@ -551,22 +981,22 @@
         }
       }
     },
-    "iOS cannot preview this format." : {
+    "Wrong password." : {
       "localizations" : {
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iOS nie obsługuje podglądu tego formatu."
+            "value" : "Nieprawidłowe hasło."
           }
         }
       }
     },
-    "iOS is moving the original to the trash…" : {
+    "Wrong PIN." : {
       "localizations" : {
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iOS przenosi oryginał do kosza…"
+            "value" : "Nieprawidłowy PIN."
           }
         }
       }

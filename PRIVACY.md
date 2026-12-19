@@ -14,7 +14,7 @@ Sejf S1 to aplikacja na iPhone’a i Androida od Macieja Malinowskiego (webglobe
 
 **Biometria i blokada ekranu:** aplikacja prosi system (iOS lub Android) o potwierdzenie tożsamości przed otwarciem sejfu, przez Face ID, odcisk palca, kod, PIN, wzór lub hasło. Sprawdzenie wykonuje system, a aplikacja nie otrzymuje danych biometrycznych ani kodu.
 
-**PIN lub hasło sejfu (Android, opcjonalne):** jeśli je ustawisz, aplikacja używa ich tylko na urządzeniu do odszyfrowania klucza sejfu. Nie zapisuje ich i nigdzie nie wysyła. Zapomnianego kodu nie da się odzyskać.
+**PIN lub hasło sejfu (opcjonalne):** jeśli je ustawisz, aplikacja używa ich tylko na urządzeniu do odszyfrowania klucza sejfu. Nie zapisuje ich i nigdzie nie wysyła. Zapomnianego kodu nie da się odzyskać.
 
 **Pliki z innych aplikacji:** Sejf S1 odczytuje tylko pliki, które wskażesz lub otworzysz w aplikacji. Jeśli wybierzesz „Przenieś”, po sprawdzeniu zaszyfrowanej kopii przenosi oryginał do kosza na iPhonie albo usuwa go na Androidzie.
 
@@ -40,7 +40,7 @@ Sejf S1 is an iPhone and Android app by Maciej Malinowski (webglobe.pl). It stor
 
 **Biometrics and screen lock:** the app asks the system (iOS or Android) to confirm your identity before opening the vault, with Face ID, fingerprint, passcode, PIN, pattern or password. The system performs the check. The app never receives biometric data or your passcode.
 
-**Vault PIN or password (Android, optional):** if you set one, the app uses it only on the device to decrypt the vault key. It does not store or send it anywhere. A forgotten code cannot be recovered.
+**Vault PIN or password (optional):** if you set one, the app uses it only on the device to decrypt the vault key. It does not store or send it anywhere. A forgotten code cannot be recovered.
 
 **Files from other apps:** Sejf S1 reads only files you choose or open in the app. If you choose “Move”, after verifying the encrypted copy it moves the original to the trash on iPhone or deletes it on Android.
 

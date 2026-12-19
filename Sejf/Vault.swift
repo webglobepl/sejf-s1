@@ -61,25 +61,63 @@ struct Vault: Sendable {
     static func discardInterruptedImports(in folder: URL) {
         let manager = FileManager.default
         guard let files = try? manager.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil) else { return }
-        for file in files where file.lastPathComponent.hasSuffix(".s1.partial") {
+        for file in files where file.lastPathComponent.hasSuffix(".s1.partial") || file.lastPathComponent.hasSuffix(".s1note.partial") {
             let stem = file.deletingPathExtension().deletingPathExtension().lastPathComponent
             if UUID(uuidString: stem) != nil { try? manager.removeItem(at: file) }
         }
     }
 
+    struct Listing: Sendable {
+        let entries: [Entry]
+        let damaged: [URL]
+    }
+
+    private func entry(_ url: URL) throws -> Entry {
+        let file = try FileHandle(forReadingFrom: url)
+        defer { try? file.close() }
+        let info = try header(file, id: url)
+        if let size = info.size { return Entry(id: url, name: info.name, size: size) }
+        let start = try file.offset()
+        let end = try file.seekToEnd()
+        guard end >= start + 28 else { throw Failure.invalid }
+        return Entry(id: url, name: info.name, size: end - start - 28)
+    }
+
+    func listing() throws -> Listing {
+        var entries: [Entry] = []
+        var damaged: [URL] = []
+        for url in try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+        where url.pathExtension == "s1" {
+            do {
+                entries.append(try entry(url))
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch {
+                damaged.append(url)
+            }
+        }
+        return Listing(entries: entries.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending },
+                       damaged: damaged.sorted { $0.lastPathComponent < $1.lastPathComponent })
+    }
+
     func entries() throws -> [Entry] {
-        try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
-            .filter { $0.pathExtension == "s1" }
-            .map { url in
-                let file = try FileHandle(forReadingFrom: url)
-                defer { try? file.close() }
-                let info = try header(file, id: url)
-                if let size = info.size { return Entry(id: url, name: info.name, size: size) }
-                let start = try file.offset()
-                let end = try file.seekToEnd()
-                guard end >= start + 28 else { throw Failure.invalid }
-                return Entry(id: url, name: info.name, size: end - start - 28)
-            }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        try listing().entries
+    }
+
+    static func removeDamaged(_ url: URL, in folder: URL) throws {
+        guard url.deletingLastPathComponent().standardizedFileURL == folder.standardizedFileURL,
+              ["s1", "s1note"].contains(url.pathExtension) else { throw Failure.invalid }
+        try FileManager.default.removeItem(at: url)
+        try sync(folder)
+    }
+
+    static func sync(_ url: URL) throws {
+        let descriptor = open(url.path, O_RDONLY)
+        guard descriptor >= 0 else { throw Failure.invalid }
+        defer { close(descriptor) }
+        if fcntl(descriptor, F_FULLFSYNC) != 0 {
+            guard fsync(descriptor) == 0 else { throw Failure.invalid }
+        }
     }
 
     private func chunks(_ size: UInt64, action: (UInt64, Int) throws -> Void) throws {
@@ -186,7 +224,7 @@ struct Vault: Sendable {
             try output.write(contentsOf: block)
             progress(0.5 * Double(offset + UInt64(count)) / Double(size))
         }
-        try output.synchronize()
+        if fcntl(output.fileDescriptor, F_FULLFSYNC) != 0 { try output.synchronize() }
         try output.close()
         try input.seek(toOffset: 0)
         var verified: UInt64 = 0
@@ -198,6 +236,7 @@ struct Vault: Sendable {
         guard verified == size, try input.seekToEnd() == size, try Version(source) == original else { throw Failure.invalid }
         try Task.checkCancellation()
         try FileManager.default.moveItem(at: temporary, to: url)
+        try Self.sync(folder)
         return ImportResult(entry: Entry(id: url, name: source.lastPathComponent, size: size), duplicate: false,
                             source: source, original: original, encrypted: try Version(url))
     }
@@ -280,29 +319,55 @@ extension Vault {
         folder.appendingPathComponent(id.uuidString + ".s1note")
     }
 
+    static let maximumNoteSize = 16 * 1024 * 1024
+
+    struct NoteListing: Sendable {
+        let notes: [Note]
+        let damaged: [URL]
+    }
+
     func saveNote(_ note: Note) throws {
         guard !note.isEmpty else { throw Failure.invalid }
         let url = noteURL(note.id)
         let bytes = try JSONEncoder().encode(note)
         let box = try AES.GCM.seal(bytes, using: key, authenticating: Data(url.lastPathComponent.utf8))
-        guard let encrypted = box.combined else { throw Failure.invalid }
-        try encrypted.write(to: url, options: [.atomic, .completeFileProtection])
+        guard let encrypted = box.combined, encrypted.count <= Self.maximumNoteSize else { throw Failure.invalid }
+        let temporary = url.appendingPathExtension("partial")
+        try? FileManager.default.removeItem(at: temporary)
+        defer { try? FileManager.default.removeItem(at: temporary) }
+        try encrypted.write(to: temporary, options: [.withoutOverwriting, .completeFileProtection])
+        try Self.sync(temporary)
+        guard rename(temporary.path, url.path) == 0 else { throw Failure.invalid }
+        try Self.sync(folder)
+    }
+
+    private func note(_ url: URL) throws -> Note {
+        let size = try url.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey])
+        guard size.isRegularFile == true, let count = size.fileSize, count <= Self.maximumNoteSize else { throw Failure.invalid }
+        let box = try AES.GCM.SealedBox(combined: Data(contentsOf: url))
+        let bytes = try AES.GCM.open(box, using: key, authenticating: Data(url.lastPathComponent.utf8))
+        let note = try JSONDecoder().decode(Note.self, from: bytes)
+        guard noteURL(note.id).lastPathComponent == url.lastPathComponent else { throw Failure.invalid }
+        return note
+    }
+
+    func noteListing() throws -> NoteListing {
+        var notes: [Note] = []
+        var damaged: [URL] = []
+        for url in try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+        where url.pathExtension == "s1note" {
+            do { notes.append(try note(url)) } catch { damaged.append(url) }
+        }
+        return NoteListing(notes: notes.sorted { $0.modified > $1.modified },
+                           damaged: damaged.sorted { $0.lastPathComponent < $1.lastPathComponent })
     }
 
     func notes() throws -> [Note] {
-        try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
-            .filter { $0.pathExtension == "s1note" }
-            .map { url in
-                let box = try AES.GCM.SealedBox(combined: Data(contentsOf: url))
-                let bytes = try AES.GCM.open(box, using: key, authenticating: Data(url.lastPathComponent.utf8))
-                let note = try JSONDecoder().decode(Note.self, from: bytes)
-                guard noteURL(note.id).lastPathComponent == url.lastPathComponent else { throw Failure.invalid }
-                return note
-            }
-            .sorted { $0.modified > $1.modified }
+        try noteListing().notes
     }
 
     func deleteNote(_ id: UUID) throws {
         try FileManager.default.removeItem(at: noteURL(id))
+        try Self.sync(folder)
     }
 }

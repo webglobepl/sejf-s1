@@ -16,7 +16,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-orange" alt="License: PolyForm Noncommercial 1.0.0"></a>
 </p>
 
-No account, server or subscription. Files and notes are encrypted with AES-GCM using a key stored in the iPhone keychain. Requires iOS 17 or later. The app is available in English and Polish. This is a prototype: test it with copies of your data. It has not had a security audit.
+No account, server or subscription. Files and notes are encrypted with AES-GCM using a key stored in the iPhone keychain. Requires iOS 17 or later. The app is available in English and Polish. The code went through a security review in December 2026, and the issues found were fixed in version 1.0.1. This was not an audit by an independent firm, so keep a copy of important data outside the vault too.
 
 ## Quick start
 
@@ -34,6 +34,7 @@ Publishing as an unlisted App Store app (in Polish): [APP_STORE.md](APP_STORE.md
 - **Preview and export:** tap a file name to preview it. The “…” menu exports or removes the file.
 - **Notes:** “New note”. Changes are saved automatically. Swipe left on a note to delete it.
 - **Lock:** tap “Lock” or send the app to the background.
+- **Vault PIN or password (optional):** Settings (gear icon) → “Set PIN” (at least 6 digits) or “Set password” (at least 8 characters). The vault then opens only after Face ID or the iPhone passcode and this code. A forgotten code means losing the vault contents.
 
 ## What happens to the original
 
@@ -47,11 +48,14 @@ Publishing as an unlisted App Store app (in Polish): [APP_STORE.md](APP_STORE.md
 ## Security and limitations
 
 - File names, file contents, and note titles and text are encrypted. Large files are processed in 1 MiB blocks. File sizes, the number of files and dates may remain visible.
-- The key is bound to the device. Anyone who knows the iPhone passcode can unlock the vault.
+- The key is bound to the device. Without your own PIN or password, anyone who knows the iPhone passcode can unlock the vault. With a PIN or password, the keychain key is also encrypted with a key derived from that code (PBKDF2-HMAC-SHA256, 600,000 iterations), and after 5 wrong attempts further attempts are delayed for longer and longer.
+- File and note writes end with a full sync to disk (`F_FULLFSYNC`) before the original goes to the trash.
+- Alerts showing file and note names close when the app becomes inactive, so they do not appear in the app switcher. Text copied from the vault does not go to other devices through Universal Clipboard and is cleared when the vault locks. Third-party keyboards and Apple Intelligence Writing Tools are turned off in the app.
 - There is no backup and no key recovery. Deleting the app, losing the phone or turning off the passcode means losing the data. Keep a separate safe copy.
 - Preview and export create a decrypted copy in the app’s private temporary folder. Sejf deletes it when you close the preview, when the vault locks, or on the next launch. An exported file is no longer protected.
 - File size is limited only by free space. Keep the app on screen while importing.
-- A damaged header in one encrypted file can prevent the list from loading.
+- A damaged file or note appears under “Damaged items”, where you can remove it. The rest of the vault keeps working. If the key is lost (for example after turning off the iPhone passcode), the app explains this and lets you create a new vault.
+- Encryption detects any change inside a file, but not replacing a whole file or note with an older version of it, or deleting a file, by someone with access to the app’s data.
 
 ## Languages
 
@@ -60,10 +64,10 @@ Source strings in the code are in English. The Polish translation is in `Sejf/Lo
 ## Tests on macOS
 
 ```sh
-swiftc -warnings-as-errors Sejf/Vault.swift Tests/main.swift -o /tmp/sejf-s1-tests && /tmp/sejf-s1-tests; rm -f /tmp/sejf-s1-tests
+swiftc -warnings-as-errors Sejf/Vault.swift Sejf/Secret.swift Tests/main.swift -o /tmp/sejf-s1-tests && /tmp/sejf-s1-tests; rm -f /tmp/sejf-s1-tests
 ```
 
-The tests cover file encryption and decryption, duplicates, name conflicts, corrupted data, cancellation and notes.
+The tests cover file encryption and decryption, duplicates, name conflicts, corrupted data, damaged items next to valid ones, the note size limit, cancellation, notes, and the vault PIN and password.
 
 ## Author and license
 
