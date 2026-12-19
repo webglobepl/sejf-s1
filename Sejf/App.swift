@@ -1,3 +1,4 @@
+import QuickLook
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -62,7 +63,8 @@ struct Home: View {
     }
 }
 
-struct Export: Transferable {
+struct Export: Transferable, Identifiable {
+    var id: URL { url }
     let url: URL
 
     static var transferRepresentation: some TransferRepresentation {
@@ -78,13 +80,67 @@ struct Export: Transferable {
     }
 }
 
+struct FilePreview: UIViewControllerRepresentable {
+    let url: URL
+
+    final class Source: NSObject, QLPreviewControllerDataSource {
+        let url: URL
+        init(_ url: URL) { self.url = url }
+        func numberOfPreviewItems(in controller: QLPreviewController) -> Int { 1 }
+        func previewController(_ controller: QLPreviewController, previewItemAt index: Int) -> QLPreviewItem {
+            url as NSURL
+        }
+    }
+
+    func makeCoordinator() -> Source { Source(url) }
+
+    func makeUIViewController(context: Context) -> QLPreviewController {
+        let controller = QLPreviewController()
+        controller.dataSource = context.coordinator
+        return controller
+    }
+
+    func updateUIViewController(_ controller: QLPreviewController, context: Context) {}
+}
+
+struct PreviewSheet: View {
+    let item: Export
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var phase
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Text(item.url.lastPathComponent).font(.headline).lineLimit(1).truncationMode(.middle)
+                Spacer()
+                Button("Zamknij") { dismiss() }
+            }.padding()
+            Divider()
+            if QLPreviewController.canPreview(item.url as NSURL) {
+                FilePreview(url: item.url)
+            } else {
+                ContentUnavailableView("Podgląd niedostępny", systemImage: "doc.questionmark",
+                                       description: Text("iOS nie obsługuje podglądu tego formatu."))
+            }
+        }
+        .opacity(phase == .active ? 1 : 0)
+        .onChange(of: phase) { _, value in
+            if value == .background { item.remove(); dismiss() }
+        }
+        .onDisappear { item.remove() }
+    }
+}
+
 struct Contents: View {
     let vault: Vault
     let lock: () -> Void
     @State private var entries: [Vault.Entry] = []
     @State private var importing = false
+    @State private var selectedSource: URL?
     @State private var exporting = false
     @State private var document: Export?
+    @State private var preview: Export?
+    @State private var previewing = false
     @State private var pending: Vault.Entry?
     @State private var message = ""
     @State private var loaded = false
@@ -97,28 +153,48 @@ struct Contents: View {
                 Section {
                     if worker != nil {
                         if let progress {
-                            ProgressView(progress < 0.5 ? "Szyfrowanie…" : "Sprawdzanie kopii…", value: progress)
+                            if progress == 1 {
+                                ProgressView("Porównywanie oryginału…")
+                            } else if progress == 0 {
+                                ProgressView("Sprawdzanie pliku…")
+                            } else {
+                                ProgressView(progress < 0.5 ? "Szyfrowanie…" : "Sprawdzanie kopii…", value: progress)
+                            }
                         } else {
-                            ProgressView("Przygotowywanie eksportu…")
+                            ProgressView(previewing ? "Otwieranie podglądu…" : "Przygotowywanie eksportu…")
                         }
                         Button("Anuluj", role: .cancel) { worker?.cancel() }
                     } else {
-                        Button("Dodaj plik", systemImage: "plus.circle.fill") { importing = true }
+                        Button("Przenieś do sejfu", systemImage: "lock.doc.fill") { importing = true }
                             .disabled(!loaded)
                     }
                     if !message.isEmpty { Text(message).font(.callout) }
                 } footer: {
-                    Text("Oryginał pozostaje w Plikach. Zachowaj bezpieczną kopię poza sejfem. Usunięcie aplikacji lub wyłączenie kodu iPhone’a grozi utratą danych.")
+                    Text("Po sprawdzeniu pliku Sejf przeniesie oryginał do kosza. Zachowaj bezpieczną kopię poza sejfem. Usunięcie aplikacji lub wyłączenie kodu iPhone’a grozi utratą danych.")
                 }
                 Section("Zaszyfrowane kopie (\(entries.count))") {
                     ForEach(entries) { entry in
-                        Menu {
-                            Button("Eksportuj bez szyfrowania", systemImage: "square.and.arrow.up") {
-                                prepareExport(entry)
+                        HStack {
+                            Button {
+                                prepareFile(entry, forPreview: true)
+                            } label: {
+                                Label(entry.name, systemImage: "doc.fill")
+                                    .foregroundStyle(.primary)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .contentShape(Rectangle())
                             }
-                            Button("Usuń z sejfu", systemImage: "trash", role: .destructive) { pending = entry }
-                        } label: {
-                            Label(entry.name, systemImage: "doc.fill").foregroundStyle(.primary)
+                            .buttonStyle(.plain)
+                            .accessibilityHint("Otwiera podgląd w sejfie")
+                            Menu {
+                                Button("Eksportuj bez szyfrowania", systemImage: "square.and.arrow.up") {
+                                    prepareFile(entry, forPreview: false)
+                                }
+                                Button("Usuń z sejfu", systemImage: "trash", role: .destructive) { pending = entry }
+                            } label: {
+                                Image(systemName: "ellipsis.circle").frame(width: 44, height: 44)
+                            }
+                            .buttonStyle(.borderless)
+                            .accessibilityLabel("Opcje pliku \(entry.name)")
                         }
                     }
                 }.disabled(worker != nil)
@@ -128,10 +204,21 @@ struct Contents: View {
             .onAppear { attempt { try reload() } }
             .onDisappear {
                 worker?.cancel()
+                preview?.remove()
                 clearExport()
             }
+            .sheet(item: $preview) { item in PreviewSheet(item: item) }
             .fileImporter(isPresented: $importing, allowedContentTypes: [.data]) { result in
-                attempt { try importFile(result.get()) }
+                attempt { selectedSource = try result.get() }
+            }
+            .alert("Przenieść plik do sejfu?", isPresented: Binding(
+                get: { selectedSource != nil }, set: { if !$0 { selectedSource = nil } }
+            ), presenting: selectedSource) { url in
+                Button("Przenieś", role: .destructive) { importFile(url, move: true) }
+                Button("Tylko skopiuj") { importFile(url, move: false) }
+                Button("Anuluj", role: .cancel) {}
+            } message: { url in
+                Text("„\(url.lastPathComponent)”\nPo sprawdzeniu zawartości oryginał trafi do kosza, również gdy identyczny plik jest już w sejfie. Usunięcie z iCloud Drive obejmie wszystkie urządzenia. Sejf nie ma kopii zapasowej.")
             }
             .fileExporter(isPresented: $exporting, item: document, contentTypes: [.data],
                           defaultFilename: document?.url.lastPathComponent) { result in
@@ -151,7 +238,7 @@ struct Contents: View {
         }
     }
 
-    private func importFile(_ url: URL) {
+    private func importFile(_ url: URL, move: Bool) {
         message = ""
         progress = 0
         let vault = vault
@@ -164,22 +251,36 @@ struct Contents: View {
                 let scoped = url.startAccessingSecurityScopedResource()
                 defer { if scoped { url.stopAccessingSecurityScopedResource() } }
                 var last = 0.0
-                try vault.store(url) { value in
+                let stored = try vault.store(url) { value in
                     if value - last >= 0.01 {
                         last = value
                         Task { @MainActor in update(value) }
                     }
                 }
+                if move { await update(1) }
+                let status = move ? vault.trashOriginal(url, entry: stored.entry) : nil
+                return (stored, status)
             }
             do {
-                try await withTaskCancellationHandler { try await job.value } onCancel: { job.cancel() }
+                let (stored, status) = try await withTaskCancellationHandler {
+                    try await job.value
+                } onCancel: { job.cancel() }
                 try reload()
-                message = "Kopia zaszyfrowana i sprawdzona. Oryginał pozostał na miejscu."
+                let saved = stored.duplicate ? "Ten plik już jest w sejfie jako „\(stored.entry.name)”. " : "Zapisano w sejfie. "
+                switch status {
+                case .moved:
+                    message = saved + "Oryginał przeniesiono do kosza. Może być widoczny w Ostatnio usuniętych."
+                case .retained:
+                    message = saved + "Nie przeniesiono oryginału do kosza. Sprawdź go w Plikach."
+                case nil:
+                    message = saved + "Oryginał pozostał w Plikach."
+                }
             } catch { report(error) }
         }
     }
 
-    private func prepareExport(_ entry: Vault.Entry) {
+    private func prepareFile(_ entry: Vault.Entry, forPreview: Bool) {
+        previewing = forPreview
         message = ""
         let vault = vault
         let folder = Export.root.appendingPathComponent(UUID().uuidString)
@@ -193,8 +294,12 @@ struct Contents: View {
             do {
                 try await withTaskCancellationHandler { try await job.value } onCancel: { job.cancel() }
                 try Task.checkCancellation()
-                document = item
-                exporting = true
+                if forPreview {
+                    preview = item
+                } else {
+                    document = item
+                    exporting = true
+                }
             } catch {
                 item.remove()
                 report(error)
@@ -214,7 +319,9 @@ struct Contents: View {
     }
 
     private func report(_ error: Error) {
-        if error is CancellationError {
+        if case Vault.Failure.nameConflict = error {
+            message = "W sejfie jest inny plik o tej nazwie. Zmień nazwę w Plikach i spróbuj ponownie. Oryginał pozostał na miejscu."
+        } else if error is CancellationError {
             message = "Anulowano."
         } else if (error as? CocoaError)?.code == .fileWriteOutOfSpace {
             message = "Brak wolnego miejsca. Zwolnij miejsce i spróbuj ponownie."

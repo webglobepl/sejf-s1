@@ -71,3 +71,42 @@ try Data().write(to: partial)
 Vault.discardInterruptedImports(in: root)
 precondition(!manager.fileExists(atPath: partial.path) && manager.fileExists(atPath: oldURL.path))
 print("OK cleanup")
+
+try original.write(to: source)
+let duplicate = try vault.store(source)
+precondition(duplicate.duplicate && duplicate.entry.id == old.id)
+let renamed = root.appendingPathComponent("inna-nazwa.txt")
+try original.write(to: renamed)
+let same = try vault.store(renamed)
+precondition(same.duplicate && same.entry.id == old.id)
+var changed = original
+changed[0] ^= 1
+try changed.write(to: source)
+do {
+    try vault.store(source)
+    fatalError("Expected name conflict")
+} catch Vault.Failure.nameConflict {}
+let unchangedCount = try vault.entries().count
+precondition(unchangedCount == 1)
+let retained = vault.finishMove(source, entry: old) { _ in fatalError("Changed file") }
+precondition(retained == .retained)
+let denied = vault.finishMove(renamed, entry: old) { _ in throw CocoaError(.fileWriteNoPermission) }
+precondition(denied == .retained && manager.fileExists(atPath: renamed.path))
+let bin = root.appendingPathComponent("test-bin")
+let moved = vault.finishMove(renamed, entry: old) { try manager.moveItem(at: $0, to: bin) }
+precondition(moved == .moved && !manager.fileExists(atPath: renamed.path))
+let movedData = try Data(contentsOf: bin)
+precondition(movedData == original)
+print("OK duplicate, rename, name conflict, changed file, denied, simulated trash")
+
+let fresh = root.appendingPathComponent("fresh.bin")
+try Data(repeating: 3, count: chunk + 5).write(to: fresh)
+let stored = try vault.store(fresh)
+let repeated = try vault.store(fresh)
+precondition(!stored.duplicate && repeated.duplicate && stored.entry.id.resolvingSymlinksInPath() == repeated.entry.id.resolvingSymlinksInPath())
+var damaged = try Data(contentsOf: stored.entry.id)
+damaged[damaged.count - 1] ^= 1
+try damaged.write(to: stored.entry.id)
+let protected = vault.finishMove(fresh, entry: stored.entry) { _ in fatalError("Corrupt copy") }
+precondition(protected == .retained && manager.fileExists(atPath: fresh.path))
+print("OK repeated import and corrupted copy")

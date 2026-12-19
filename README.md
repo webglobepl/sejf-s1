@@ -11,7 +11,15 @@ Prototyp lokalnego sejfu na iPhone’a z iOS 17 lub nowszym. Bez konta w aplikac
 
 ## Jak korzystać
 
-Odblokuj sejf i wybierz „Dodaj plik”. Rozmiar pliku zależy od wolnego miejsca. Podczas importu pozostaw aplikację na ekranie. Po zablokowaniu sejfu trwająca operacja zostanie przerwana. Sejf sprawdza zapisaną kopię przez odszyfrowanie i porównanie bajtów. Oryginał pozostaje w dotychczasowym miejscu, również w chmurze, jeśli go tam przechowujesz. Stuknij nazwę, żeby wyeksportować jawną kopię lub usunąć wpis. Eksport wymaga miejsca na tymczasową odszyfrowaną kopię i plik docelowy. Aplikacja usuwa tymczasową kopię po zamknięciu eksportu lub przy kolejnym uruchomieniu. Plik docelowy pozostaje poza ochroną sejfu.
+Wybierz „Przenieś do sejfu”, wskaż plik i potwierdź „Przenieś”. Sejf zapisuje zaszyfrowany plik, sprawdza jego zawartość i przed przeniesieniem oryginału do kosza ponownie porównuje dane. Jeśli dostawca plików odmówi operacji, sprawdź komunikat i oryginał w Plikach. Opcja „Tylko skopiuj” pozostawia oryginał na miejscu.
+
+Usunięcie z iCloud Drive obejmuje wszystkie zsynchronizowane urządzenia. Plik może pozostać widoczny w Ostatnio usuniętych. [Informacje Apple](https://support.apple.com/pl-pl/104953). Zachowaj osobną bezpieczną kopię.
+
+Ponowne dodanie identycznej zawartości wykorzystuje istniejący wpis, także pod inną nazwą. Jeśli nazwa jest już zajęta przez inny plik, zmień ją przed importem. Sejf nie usuwa automatycznie wcześniej utworzonych duplikatów.
+
+Stuknij nazwę, aby otworzyć podgląd Quick Look. Obsługiwane formaty zależą od iOS. Menu „…” umożliwia eksport lub usunięcie wpisu. Podgląd i eksport wymagają miejsca na odszyfrowaną kopię w prywatnym katalogu tymczasowym aplikacji. Sejf usuwa ją po zamknięciu podglądu, zakończeniu eksportu, zablokowaniu lub przy kolejnym uruchomieniu po awarii. Wyeksportowany plik pozostaje poza ochroną sejfu.
+
+Rozmiar pliku zależy od wolnego miejsca. Podczas importu pozostaw aplikację na ekranie. Po zablokowaniu sejfu trwająca operacja zostanie przerwana.
 
 ## Ochrona i ograniczenia
 

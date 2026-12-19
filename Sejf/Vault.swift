@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 
 struct Vault: Sendable {
-    enum Failure: Error { case invalid }
+    enum Failure: Error { case invalid, nameConflict }
     let folder: URL
     let key: SymmetricKey
     static let chunkSize = 1024 * 1024
@@ -12,6 +12,7 @@ struct Vault: Sendable {
     struct Entry: Identifiable, Sendable {
         let id: URL
         let name: String
+        let size: UInt64
     }
 
     private struct Header {
@@ -71,7 +72,12 @@ struct Vault: Sendable {
             .map { url in
                 let file = try FileHandle(forReadingFrom: url)
                 defer { try? file.close() }
-                return Entry(id: url, name: try header(file, id: url).name)
+                let info = try header(file, id: url)
+                if let size = info.size { return Entry(id: url, name: info.name, size: size) }
+                let start = try file.offset()
+                let end = try file.seekToEnd()
+                guard end >= start + 28 else { throw Failure.invalid }
+                return Entry(id: url, name: info.name, size: end - start - 28)
             }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 
@@ -105,7 +111,20 @@ struct Vault: Sendable {
         guard (try file.read(upToCount: 1) ?? Data()).isEmpty else { throw Failure.invalid }
     }
 
-    func store(_ source: URL, progress: (Double) -> Void = { _ in }) throws {
+    struct ImportResult: Sendable {
+        let entry: Entry
+        let duplicate: Bool
+    }
+
+    @discardableResult
+    func store(_ source: URL, progress: (Double) -> Void = { _ in }) throws -> ImportResult {
+        try Task.checkCancellation()
+        let list = try entries()
+        if let match = try list.first(where: { try matches(source, entry: $0) }) {
+            return ImportResult(entry: match, duplicate: true)
+        }
+        guard !list.contains(where: { $0.name.localizedCaseInsensitiveCompare(source.lastPathComponent) == .orderedSame })
+        else { throw Failure.nameConflict }
         let input = try FileHandle(forReadingFrom: source)
         defer { try? input.close() }
         let size = try input.seekToEnd()
@@ -141,6 +160,62 @@ struct Vault: Sendable {
         guard verified == size, try input.seekToEnd() == size else { throw Failure.invalid }
         try Task.checkCancellation()
         try FileManager.default.moveItem(at: temporary, to: url)
+        return ImportResult(entry: Entry(id: url, name: source.lastPathComponent, size: size), duplicate: false)
+    }
+
+    enum MoveResult: Sendable { case moved, retained }
+
+    private enum Comparison: Error { case different }
+
+    private func matches(_ source: URL, entry: Entry) throws -> Bool {
+        let file = try FileHandle(forReadingFrom: source)
+        defer { try? file.close() }
+        guard try file.seekToEnd() == entry.size else { return false }
+        try file.seek(toOffset: 0)
+        do {
+            try decrypt(entry.id, id: entry.id) { data in
+                try Task.checkCancellation()
+                guard try exact(file, data.count) == data else { throw Comparison.different }
+            }
+            return try file.offset() == entry.size
+        } catch Comparison.different {
+            return false
+        }
+    }
+
+    func trashOriginal(_ source: URL, entry: Entry) -> MoveResult {
+        var result = MoveResult.retained
+        var coordinationError: NSError?
+        NSFileCoordinator().coordinate(writingItemAt: source, options: .forDeleting,
+                                       error: &coordinationError) { coordinated in
+            guard coordinated.resolvingSymlinksInPath() == source.resolvingSymlinksInPath() else { return }
+            result = finishMove(coordinated, entry: entry) { url in
+                try FileManager.default.trashItem(at: url, resultingItemURL: nil)
+            }
+        }
+        return result
+    }
+
+    func finishMove(_ source: URL, entry: Entry, trash: (URL) throws -> Void) -> MoveResult {
+        do {
+            try Task.checkCancellation()
+            let manager = FileManager.default
+            let before = try manager.attributesOfItem(atPath: source.path)
+            guard before[.type] as? FileAttributeType == .typeRegular,
+                  let id = before[.systemFileNumber] as? NSNumber,
+                  let date = before[.modificationDate] as? Date,
+                  let size = before[.size] as? NSNumber,
+                  try matches(source, entry: entry) else { return .retained }
+            let after = try manager.attributesOfItem(atPath: source.path)
+            guard after[.systemFileNumber] as? NSNumber == id,
+                  after[.modificationDate] as? Date == date,
+                  after[.size] as? NSNumber == size else { return .retained }
+            try Task.checkCancellation()
+            try trash(source)
+            return .moved
+        } catch {
+            return .retained
+        }
     }
 
     func export(_ entry: Entry, to target: URL) throws {
