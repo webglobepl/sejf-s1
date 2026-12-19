@@ -58,4 +58,4 @@ Testy obejmują szyfrowanie i odczyt plików, duplikaty, konflikt nazw, uszkodzo
 
 ## Autor i licencja
 
-Maciej Malinowski · [webglobe.pl](https://webglobe.pl) · [Licencja MIT](LICENSE)
+Maciej Malinowski - [webglobe.pl](https://webglobe.pl) · [Licencja MIT](LICENSE)

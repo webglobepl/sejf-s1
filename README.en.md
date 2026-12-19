@@ -58,4 +58,4 @@ The tests cover file encryption and decryption, duplicates, name conflicts, corr
 
 ## Author and license
 
-Maciej Malinowski · [webglobe.pl](https://webglobe.pl) · [MIT License](LICENSE)
+Maciej Malinowski - [webglobe.pl](https://webglobe.pl) · [MIT License](LICENSE)
