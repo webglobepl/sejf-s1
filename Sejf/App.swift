@@ -38,6 +38,7 @@ struct Home: View {
                     if failed { Text("Nie udało się otworzyć sejfu. Sprawdź, czy iPhone ma ustawiony kod.") }
                     Text("Dostęp przez biometrię lub kod iPhone’a.\nDane tylko na tym urządzeniu, bez kopii zapasowej.")
                         .font(.footnote).foregroundStyle(.secondary)
+                    Text("Maciej Malinowski - webglobe.pl").font(.caption).foregroundStyle(.secondary)
                 }.padding().multilineTextAlignment(.center)
             }
         }

@@ -26,3 +26,7 @@ swiftc Sejf/Vault.swift Tests/main.swift -o /tmp/sejf-s1-tests && /tmp/sejf-s1-t
 ```
 
 Na urządzeniu sprawdź anulowanie Face ID, powrót z tła, import i eksport dokumentu testowego, zgodność bajtów oraz dostęp po kolejnym uruchomieniu z Xcode.
+
+## Autor i licencja
+
+Maciej Malinowski - webglobe.pl · [Licencja MIT](LICENSE)
