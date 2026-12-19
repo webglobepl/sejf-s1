@@ -1,5 +1,13 @@
 package pl.webglobe.sejf
 
+import androidx.compose.material.icons.filled.Settings
+import java.io.File
+import androidx.compose.material.icons.filled.Warning
+import android.view.inputmethod.EditorInfo
+import androidx.compose.ui.platform.PlatformTextInputMethodRequest
+import androidx.compose.ui.platform.PlatformTextInputInterceptor
+import androidx.compose.ui.platform.InterceptPlatformTextInput
+import androidx.compose.ui.ExperimentalComposeUiApi
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -90,20 +98,44 @@ fun SejfApp(model: SejfModel, activity: FragmentActivity) {
         }
     }
     IosTheme(dark) {
-        val vault = model.vault
-        if (vault == null) {
-            UnlockScreen(model, activity)
-        } else {
-            val preview = model.preview
-            val editing = model.editing
-            when {
-                preview != null -> PreviewScreen(preview) { model.closePreview() }
-                editing != null -> NoteEditor(vault, editing) {
-                    model.editing = null
-                    model.reloadNotes()
+        PrivateKeyboard {
+            Screens(model, activity)
+        }
+    }
+}
+
+@OptIn(ExperimentalComposeUiApi::class)
+@Composable
+private fun PrivateKeyboard(content: @Composable () -> Unit) {
+    val interceptor = remember {
+        PlatformTextInputInterceptor { request, next ->
+            val private = PlatformTextInputMethodRequest { info ->
+                request.createInputConnection(info).also {
+                    info.imeOptions = info.imeOptions or EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
                 }
-                else -> Contents(model)
             }
+            next.startInputMethod(private)
+        }
+    }
+    InterceptPlatformTextInput(interceptor, content)
+}
+
+@Composable
+private fun Screens(model: SejfModel, activity: FragmentActivity) {
+    val vault = model.vault
+    if (vault == null) {
+        UnlockScreen(model, activity)
+    } else {
+        val preview = model.preview
+        val editing = model.editing
+        when {
+            preview != null -> PreviewScreen(preview) { model.closePreview() }
+            model.settingsOpen -> SettingsScreen(model, activity)
+            editing != null -> NoteEditor(vault, editing, onActivity = model::touched) {
+                model.editing = null
+                model.reloadNotes()
+            }
+            else -> Contents(model)
         }
     }
 }
@@ -170,7 +202,10 @@ private fun UnlockContent(model: SejfModel, activity: FragmentActivity) {
             Text(stringResource(R.string.unlock_incoming), style = Ios.callout, color = Ios.colors.label, textAlign = TextAlign.Center)
         }
         val enabled = !model.unlocking
-        Text(
+        val secret = model.needsSecret
+        if (secret != null) {
+            SecretUnlock(model, secret)
+        } else Text(
             stringResource(R.string.unlock),
             style = Ios.body,
             color = Color.White,
@@ -184,6 +219,9 @@ private fun UnlockContent(model: SejfModel, activity: FragmentActivity) {
         model.unlockError?.let {
             Text(stringResource(it), style = Ios.body, color = Ios.colors.label, textAlign = TextAlign.Center)
         }
+        if (model.keyLost && !model.unlocking) {
+            IosTextButton(stringResource(R.string.reset_vault)) { model.resetting = true }
+        }
         Text(
             stringResource(R.string.unlock_hint),
             style = Ios.footnote,
@@ -191,6 +229,17 @@ private fun UnlockContent(model: SejfModel, activity: FragmentActivity) {
             textAlign = TextAlign.Center,
         )
         Text("Maciej Malinowski - webglobe.pl", style = Ios.caption, color = Ios.colors.secondary)
+    }
+    if (model.resetting) {
+        IosAlert(
+            title = stringResource(R.string.reset_title),
+            message = stringResource(R.string.reset_message),
+            buttons = listOf(
+                AlertButton(stringResource(R.string.reset_confirm), AlertRole.DESTRUCTIVE) { model.resetVault() },
+                AlertButton(stringResource(R.string.cancel), AlertRole.CANCEL) { model.resetting = false },
+            ),
+            onDismiss = { model.resetting = false },
+        )
     }
 }
 
@@ -205,6 +254,7 @@ private fun Contents(model: SejfModel) {
         model.exporting?.let { model.export(it, uri) }
     }
     val busy = model.worker != null
+    var removingDamaged by remember { mutableStateOf<File?>(null) }
     Column(
         Modifier
             .fillMaxSize()
@@ -214,6 +264,17 @@ private fun Contents(model: SejfModel) {
         Row(Modifier.fillMaxWidth().height(44.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Spacer(Modifier.weight(1f))
             ThemeToggle(model)
+            val settings = stringResource(R.string.settings)
+            Icon(
+                Icons.Filled.Settings,
+                contentDescription = settings,
+                tint = Ios.colors.tint,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(22.dp))
+                    .clickable(enabled = !busy) { model.settingsOpen = true }
+                    .padding(10.dp)
+                    .size(22.dp),
+            )
             val lock = stringResource(R.string.lock)
             Icon(
                 Icons.Filled.Lock,
@@ -261,7 +322,40 @@ private fun Contents(model: SejfModel) {
                     )
                 }
             }
+            if (model.damaged.isNotEmpty()) {
+                IosSection(
+                    header = stringResource(R.string.damaged_header, model.damaged.size),
+                    footer = stringResource(R.string.damaged_footer),
+                ) {
+                    model.damaged.forEachIndexed { index, file ->
+                        if (index > 0) IosSeparator(inset = 50.dp)
+                        IosRow(onClick = { removingDamaged = file }, enabled = !busy) {
+                            IosLabel(
+                                stringResource(if (file.name.endsWith(".s1note")) R.string.damaged_note else R.string.damaged_file),
+                                Icons.Filled.Warning,
+                                Ios.colors.red,
+                                enabled = !busy,
+                            )
+                        }
+                    }
+                }
+            }
         }
+    }
+
+    removingDamaged?.let { file ->
+        IosAlert(
+            title = stringResource(R.string.remove_damaged_title),
+            message = stringResource(R.string.damaged_footer),
+            buttons = listOf(
+                AlertButton(stringResource(R.string.remove), AlertRole.DESTRUCTIVE) {
+                    removingDamaged = null
+                    model.removeDamaged(file)
+                },
+                AlertButton(stringResource(R.string.cancel), AlertRole.CANCEL) { removingDamaged = null },
+            ),
+            onDismiss = { removingDamaged = null },
+        )
     }
 
     model.pending?.let { request ->

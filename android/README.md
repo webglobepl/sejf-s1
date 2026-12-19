@@ -16,11 +16,11 @@
   <a href="../LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-orange" alt="License: PolyForm Noncommercial 1.0.0"></a>
 </p>
 
-Wersja na Androida 11 lub nowszego, napisana w Kotlinie i Jetpack Compose. Wygląd odpowiada wersji na iPhone’a. Domyślnie działa tryb ciemny, a przełącznik jasny/ciemny jest w prawym górnym rogu. Aplikacja obsługuje język polski i angielski. To prototyp: testuj go na kopiach danych. Nie przeszedł audytu bezpieczeństwa.
+Wersja na Androida 11 lub nowszego, napisana w Kotlinie i Jetpack Compose. Wygląd odpowiada wersji na iPhone’a. Domyślnie działa tryb ciemny, a przełącznik jasny/ciemny jest w prawym górnym rogu. Aplikacja obsługuje język polski i angielski. Kod przeszedł przegląd bezpieczeństwa w grudniu 2026 r., a wszystkie znalezione problemy poprawiono w wersji 1.0.1. Nie był to audyt niezależnej firmy, więc ważne dane trzymaj też w kopii poza sejfem.
 
 ## Pobieranie
 
-**[Pobierz SejfS1-1.0.apk](https://github.com/webglobepl/sejf-s1/releases/download/android-v1.0/SejfS1-1.0.apk)** (wszystkie wersje: [Releases](https://github.com/webglobepl/sejf-s1/releases)). Otwórz plik na telefonie i zezwól na instalację z tego źródła. Wymagana jest blokada ekranu.
+**[Pobierz SejfS1-1.0.1.apk](https://github.com/webglobepl/sejf-s1/releases/download/android-v1.0.1/SejfS1-1.0.1.apk)** (wszystkie wersje: [Releases](https://github.com/webglobepl/sejf-s1/releases)). Otwórz plik na telefonie i zezwól na instalację z tego źródła. Wymagana jest blokada ekranu.
 
 ## Budowanie
 
@@ -37,16 +37,23 @@ Plik APK znajdziesz w `app/build/outputs/apk/debug/`. Wersję do publikacji zbud
 ## Jak działa
 
 - Format plików jest taki sam jak w iOS: AES-GCM, nazwy i treść są szyfrowane, duże pliki są dzielone na bloki po 1 MiB. Notatki też mają ten sam format.
-- Klucz sejfu (256 bitów) jest zaszyfrowany kluczem z Android Keystore. Ten klucz wymaga biometrii klasy Strong albo blokady ekranu przy każdym odblokowaniu. Dane leżą w `noBackupFilesDir`, a kopia zapasowa jest wyłączona.
+- Klucz sejfu (256 bitów) jest zaszyfrowany kluczem z Android Keystore. Ten klucz wymaga biometrii klasy Strong albo blokady ekranu przy każdym odblokowaniu. Dane leżą w `noBackupFilesDir`, a kopia zapasowa jest wyłączona. Zapis pliku, notatki i klucza kończy się synchronizacją pliku i katalogu na dysku, więc nagłe wyłączenie telefonu nie zostawi przeniesionego pliku bez kopii.
+- **PIN lub hasło sejfu (opcjonalne):** w Ustawieniach można dodać własny PIN (co najmniej 6 cyfr) albo hasło (co najmniej 8 znaków). Klucz sejfu jest wtedy dodatkowo zaszyfrowany kluczem wyprowadzonym z kodu (PBKDF2-HMAC-SHA256, 600 000 iteracji), więc samo odblokowanie telefonu nie wystarczy. Po 5 błędnych próbach kolejne są wstrzymywane na coraz dłużej. Zapomniany kod oznacza utratę zawartości sejfu.
 - **Przenieś do sejfu:** systemowy wybór pliku → „Przenieś” albo „Tylko skopiuj”. Przy „Przenieś” Sejf najpierw zapisuje i sprawdza zaszyfrowaną kopię. Dopiero potem usuwa oryginał, jeśli od sprawdzenia nie zmienił się ani oryginał, ani kopia. Android zwykle nie ma kosza na pliki.
 - **Udostępnij / Otwórz w:** Sejf S1 pojawia się na liście aplikacji. Udostępniony plik można tylko skopiować, a oryginał zostaje na miejscu.
-- **Podgląd** obrazów, plików PDF i tekstu działa wewnątrz aplikacji. Odszyfrowana kopia trafia do prywatnego katalogu cache i jest usuwana po zamknięciu podglądu, przy blokadzie i przy starcie. Eksport zapisuje odszyfrowany plik bezpośrednio we wskazanym miejscu.
-- Sejf blokuje się, gdy aplikacja przechodzi w tło. Gdy otwarty jest systemowy wybór pliku, blokuje się po 3 minutach w tle. `FLAG_SECURE` ukrywa zawartość na zrzutach ekranu i w ostatnich aplikacjach.
+- **Podgląd** obrazów, plików PDF i tekstu (do 256 MB) działa wewnątrz aplikacji. Odszyfrowana treść jest tylko w pamięci (`memfd`) i nie trafia na dysk. Eksport zapisuje odszyfrowany plik bezpośrednio we wskazanym miejscu.
+- Sejf blokuje się, gdy aplikacja przechodzi w tło, po wyłączeniu ekranu i po 5 minutach bezczynności. Gdy otwarty jest systemowy wybór pliku, blokuje się po 3 minutach w tle.
+- `FLAG_SECURE` ukrywa zawartość na zrzutach ekranu i w ostatnich aplikacjach. Aplikacja ukrywa nakładki innych aplikacji i ignoruje dotyk przez nie (ochrona przed tapjackingiem), a usługi dostępności spoza listy narzędzi dostępności nie widzą treści (Android 14+).
+- Tekst skopiowany z sejfu jest oznaczony jako poufny (Android 13+ nie pokazuje go w podglądzie schowka) i jest usuwany ze schowka przy blokadzie. Klawiatura dostaje flagę, żeby nie uczyła się słów z notatek.
+- Nazwy plików z innych aplikacji są oczyszczane ze znaków sterujących i niewidocznych (np. odwrócenie kierunku tekstu) i skracane do 255 bajtów.
+- Uszkodzony plik albo notatka nie blokuje sejfu: trafia do sekcji „Uszkodzone elementy”, skąd można go usunąć. Jeśli klucz sejfu przepadnie (np. po wyłączeniu blokady ekranu), aplikacja to wyjaśnia i pozwala założyć nowy sejf.
 
 ## Ograniczenia
 
 - Usunięcie blokady ekranu, odinstalowanie aplikacji albo wyczyszczenie jej danych oznacza utratę dostępu do sejfu. Nie ma odzyskiwania klucza.
 - Klucz jest przypisany do urządzenia, więc plików z iPhone’a nie da się otworzyć na Androidzie bez przeniesienia klucza.
+- Bez własnego PIN-u lub hasła sejf jest tak bezpieczny jak blokada ekranu: kto zna kod telefonu, otworzy też sejf.
+- Szyfrowanie wykrywa każdą zmianę w pliku, ale nie wykrywa podmiany całego pliku lub notatki na jej starszą wersję ani usunięcia pliku przez kogoś z dostępem do prywatnych danych aplikacji (np. na telefonie z rootem).
 
 ## Testy
 
@@ -55,7 +62,7 @@ cd android
 ./gradlew testDebugUnitTest
 ```
 
-Testy obejmują szyfrowanie i odczyt plików, uszkodzone dane, stary format bez bloków, duplikaty, konflikt nazw, anulowanie, przenoszenie, notatki oraz odczyt plików zapisanych przez wersję iOS (`app/src/test/resources/ios`).
+Testy obejmują szyfrowanie i odczyt plików, uszkodzone dane, uszkodzone elementy obok poprawnych, limit rozmiaru notatek, oczyszczanie nazw, stary format bez bloków, duplikaty, konflikt nazw, anulowanie, przenoszenie, notatki, PIN i hasło sejfu oraz odczyt plików zapisanych przez wersję iOS (`app/src/test/resources/ios`).
 
 ## Autor i licencja
 

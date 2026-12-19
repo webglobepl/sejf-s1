@@ -5,6 +5,8 @@ import android.graphics.BitmapFactory
 import android.graphics.Color as AndroidColor
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
+import android.system.Os
+import android.system.OsConstants
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -52,7 +54,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.createBitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.File
+import java.io.FileDescriptor
+import java.io.FileInputStream
 
 private sealed interface Loaded {
     data object Waiting : Loaded
@@ -64,27 +67,35 @@ private sealed interface Loaded {
 
 private const val TEXT_LIMIT = 512 * 1024
 
-private fun decodeImage(file: File, limit: Int): Bitmap? {
+private fun rewind(descriptor: FileDescriptor) {
+    Os.lseek(descriptor, 0, OsConstants.SEEK_SET)
+}
+
+private fun decodeImage(descriptor: FileDescriptor, limit: Int): Bitmap? {
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-    BitmapFactory.decodeFile(file.path, bounds)
+    rewind(descriptor)
+    BitmapFactory.decodeFileDescriptor(descriptor, null, bounds)
     if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
     var sample = 1
     while (bounds.outWidth / sample > limit || bounds.outHeight / sample > limit) sample *= 2
-    return BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample })
+    rewind(descriptor)
+    return BitmapFactory.decodeFileDescriptor(descriptor, null, BitmapFactory.Options().apply { inSampleSize = sample })
 }
 
 private fun load(item: PreviewItem, limit: Int): Loaded {
-    val file = item.file ?: return Loaded.Failed
+    val source = item.descriptor ?: return Loaded.Failed
     return try {
         when (item.kind) {
-            PreviewKind.IMAGE -> decodeImage(file, limit)?.let { Loaded.Picture(it) } ?: Loaded.Failed
+            PreviewKind.IMAGE -> decodeImage(source.fileDescriptor, limit)?.let { Loaded.Picture(it) } ?: Loaded.Failed
             PreviewKind.TEXT -> {
-                val bytes = file.inputStream().use { it.readUpTo(TEXT_LIMIT + 1) }
+                rewind(source.fileDescriptor)
+                val bytes = FileInputStream(source.fileDescriptor).readUpTo(TEXT_LIMIT + 1)
                 val truncated = bytes.size > TEXT_LIMIT
                 Loaded.Plain(String(bytes, 0, minOf(bytes.size, TEXT_LIMIT), Charsets.UTF_8), truncated)
             }
             PreviewKind.PDF -> {
-                val descriptor = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+                rewind(source.fileDescriptor)
+                val descriptor = source.dup()
                 try {
                     Loaded.Document(PdfRenderer(descriptor), descriptor)
                 } catch (error: Exception) {
@@ -92,7 +103,7 @@ private fun load(item: PreviewItem, limit: Int): Loaded {
                     Loaded.Failed
                 }
             }
-            PreviewKind.NONE -> Loaded.Failed
+            PreviewKind.NONE, PreviewKind.TOO_LARGE -> Loaded.Failed
         }
     } catch (error: Exception) {
         Loaded.Failed
@@ -107,7 +118,7 @@ fun PreviewScreen(item: PreviewItem, onClose: () -> Unit) {
     var loaded by remember(item) { mutableStateOf<Loaded>(Loaded.Waiting) }
     val limit = with(LocalDensity.current) { 2048.dp.roundToPx() }.coerceAtMost(4096)
     LaunchedEffect(item) {
-        loaded = if (item.kind == PreviewKind.NONE) Loaded.Failed else withContext(Dispatchers.IO) { load(item, limit) }
+        loaded = if (item.descriptor == null) Loaded.Failed else withContext(Dispatchers.IO) { load(item, limit) }
     }
     DisposableEffect(item) {
         onDispose {
@@ -135,7 +146,7 @@ fun PreviewScreen(item: PreviewItem, onClose: () -> Unit) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             when (val state = loaded) {
                 Loaded.Waiting -> CircularProgressIndicator(color = Ios.colors.secondary)
-                Loaded.Failed -> Unavailable()
+                Loaded.Failed -> Unavailable(item.kind == PreviewKind.TOO_LARGE)
                 is Loaded.Picture -> Image(
                     bitmap = state.bitmap.asImageBitmap(),
                     contentDescription = item.name,
@@ -155,7 +166,7 @@ fun PreviewScreen(item: PreviewItem, onClose: () -> Unit) {
 }
 
 @Composable
-private fun Unavailable() {
+private fun Unavailable(tooLarge: Boolean) {
     Column(
         Modifier.padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -164,7 +175,7 @@ private fun Unavailable() {
         Icon(Icons.Outlined.HelpCenter, contentDescription = null, tint = Ios.colors.secondary, modifier = Modifier.size(48.dp))
         Text(stringResource(R.string.preview_unavailable), style = Ios.title2, color = Ios.colors.label)
         Text(
-            stringResource(R.string.preview_unsupported),
+            stringResource(if (tooLarge) R.string.preview_too_large else R.string.preview_unsupported),
             style = Ios.callout,
             textAlign = TextAlign.Center,
             color = Ios.colors.secondary,

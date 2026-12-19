@@ -19,8 +19,8 @@ Jeśli wybierzesz klucz Google, przed instalacją wersji ze sklepu wyeksportuj p
 
 ## Co jest gotowe w projekcie
 
-- Identyfikator aplikacji `pl.webglobe.sejf`, wersja 1.0 (`versionCode` 1), Android 11 lub nowszy (`minSdk` 30), `targetSdk` 36.
-- Uprawnienia: `USE_BIOMETRIC` oraz `USE_FINGERPRINT` i wewnętrzne uprawnienie odbiornika, które dodają biblioteki AndroidX. Wszystkie są zwykłe i nie wymagają deklaracji w Play Console. Aplikacja nie ma uprawnienia do internetu.
+- Identyfikator aplikacji `pl.webglobe.sejf`, wersja 1.0.1 (`versionCode` 2), Android 11 lub nowszy (`minSdk` 30), `targetSdk` 36.
+- Uprawnienia: `USE_BIOMETRIC`, `HIDE_OVERLAY_WINDOWS` (ukrywanie nakładek innych aplikacji nad sejfem) oraz `USE_FINGERPRINT` i wewnętrzne uprawnienie odbiornika, które dodają biblioteki AndroidX. Wszystkie są zwykłe i nie wymagają deklaracji w Play Console. Aplikacja nie ma uprawnienia do internetu.
 - Kopia zapasowa wyłączona (`allowBackup="false"`, reguły `data_extraction_rules.xml`).
 - Interfejs po angielsku i polsku. Domyślnie tryb ciemny.
 - Grafiki w [`android/play/`](android/play):
@@ -171,8 +171,9 @@ How to test:
 3. Tap "Move to Vault" and pick any file. Choose "Copy only" to keep the original, or "Move": after the encrypted copy is verified, the original is deleted.
 4. Tap a file to preview it (images, PDF, text). Use the "…" menu to export or remove it.
 5. Tap "New note" to create an encrypted note. Notes save automatically. Swipe left to delete.
-6. From another app, choose Share → Sejf S1 to add a file.
-7. The vault locks automatically when the app goes to the background.
+6. Optional: the gear icon opens Settings, where you can add a vault PIN or password. It is off by default.
+7. From another app, choose Share → Sejf S1 to add a file.
+8. The vault locks automatically when the app goes to the background.
 
 Encryption: AES-GCM with the Android platform crypto APIs and Android Keystore, used only to protect data stored on the device.
 ```

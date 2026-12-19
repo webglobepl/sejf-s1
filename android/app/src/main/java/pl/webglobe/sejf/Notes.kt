@@ -124,7 +124,7 @@ private fun NoteRow(note: Vault.Note, enabled: Boolean, onOpen: () -> Unit, onDe
 }
 
 @Composable
-fun NoteEditor(vault: Vault, initial: Vault.Note, onClose: () -> Unit) {
+fun NoteEditor(vault: Vault, initial: Vault.Note, onActivity: () -> Unit, onClose: () -> Unit) {
     var draft by remember { mutableStateOf(initial) }
     var saved by remember { mutableStateOf(initial) }
     var failed by remember { mutableStateOf(false) }
@@ -155,6 +155,7 @@ fun NoteEditor(vault: Vault, initial: Vault.Note, onClose: () -> Unit) {
 
     LaunchedEffect(Unit) { if (draft.isEmpty) title.requestFocus() }
     LaunchedEffect(draft) {
+        onActivity()
         delay(350)
         save()
     }

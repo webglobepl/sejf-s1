@@ -1,19 +1,32 @@
 package pl.webglobe.sejf
 
 import android.app.Application
+import android.content.BroadcastReceiver
+import android.content.ClipDescription
+import android.content.ClipboardManager
 import android.content.ContentResolver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.net.Uri
+import android.os.Build
+import android.os.ParcelFileDescriptor
+import android.os.PersistableBundle
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import android.security.keystore.KeyPermanentlyInvalidatedException
+import android.system.Os
+import android.system.OsConstants
 import android.webkit.MimeTypeMap
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -24,8 +37,8 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.FileOutputStream
 import java.io.IOException
-import java.util.UUID
 import kotlin.coroutines.coroutineContext
 
 class UriSource(private val resolver: ContentResolver, val uri: Uri, override val name: String) : ImportSource {
@@ -62,17 +75,36 @@ class UriSource(private val resolver: ContentResolver, val uri: Uri, override va
                 }
             }.getOrNull()
             val raw = display ?: uri.lastPathSegment?.substringAfterLast('/') ?: ""
-            val name = raw.replace('/', '_').trim().takeIf { Vault.validName(it) } ?: "file"
-            return UriSource(resolver, uri, name)
+            return UriSource(resolver, uri, Vault.safeName(raw))
         }
     }
 }
 
-enum class PreviewKind { IMAGE, PDF, TEXT, NONE }
+enum class PreviewKind { IMAGE, PDF, TEXT, NONE, TOO_LARGE }
 
-class PreviewItem(val file: File?, val name: String, val kind: PreviewKind) {
+class PreviewItem(val descriptor: ParcelFileDescriptor?, val name: String, val kind: PreviewKind) {
     fun remove() {
-        file?.parentFile?.deleteRecursively()
+        runCatching { descriptor?.close() }
+    }
+}
+
+const val PREVIEW_LIMIT = 256L * 1024 * 1024
+const val IDLE_LOCK = 5 * 60 * 1000L
+
+fun decryptToMemory(vault: Vault, entry: Vault.Entry, check: () -> Unit): ParcelFileDescriptor {
+    val raw = Os.memfd_create("preview", 0)
+    try {
+        val descriptor = ParcelFileDescriptor.dup(raw)
+        try {
+            vault.export(entry, FileOutputStream(descriptor.fileDescriptor), check)
+            Os.lseek(descriptor.fileDescriptor, 0, OsConstants.SEEK_SET)
+            return descriptor
+        } catch (error: Throwable) {
+            descriptor.close()
+            throw error
+        }
+    } finally {
+        Os.close(raw)
     }
 }
 
@@ -105,6 +137,25 @@ class SejfModel(application: Application) : AndroidViewModel(application) {
         private set
     var entries by mutableStateOf(emptyList<Vault.Entry>())
         private set
+    var damaged by mutableStateOf(emptyList<File>())
+        private set
+    var keyLost by mutableStateOf(false)
+        private set
+    var resetting by mutableStateOf(false)
+    var secretKind by mutableStateOf(Storage.secretKind(application))
+        private set
+    var needsSecret by mutableStateOf<SecretKind?>(null)
+        private set
+    var secretError by mutableStateOf<String?>(null)
+        private set
+    var checkingSecret by mutableStateOf(false)
+        private set
+    var settingsOpen by mutableStateOf(false)
+    var settingsMessage by mutableStateOf<String?>(null)
+    var securing by mutableStateOf(false)
+        private set
+    private var pendingSecret: SecretBox? = null
+    private var activeSecret: SecretBox? = null
     var loaded by mutableStateOf(false)
         private set
     var message by mutableStateOf("")
@@ -134,25 +185,77 @@ class SejfModel(application: Application) : AndroidViewModel(application) {
     var awaitingExternal = false
     private var session = 0
     private var backgroundLock: Job? = null
+    private var idleLock: Job? = null
+    private var copied = false
+    private val clipboard = application.getSystemService(ClipboardManager::class.java)
+
+    private val screenOff = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (unlocking || securing) return
+            backgroundLock?.cancel()
+            backgroundLock = null
+            awaitingExternal = false
+            if (vault != null) lock()
+        }
+    }
+
+    private val clipChanged = ClipboardManager.OnPrimaryClipChangedListener {
+        if (vault == null || !foreground()) return@OnPrimaryClipChangedListener
+        copied = true
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            runCatching {
+                val clip = clipboard.primaryClip ?: return@runCatching
+                if (clip.description.extras?.getBoolean(ClipDescription.EXTRA_IS_SENSITIVE) != true) {
+                    clip.description.extras = PersistableBundle().apply { putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true) }
+                    clipboard.setPrimaryClip(clip)
+                }
+            }
+        }
+    }
+
+    init {
+        ContextCompat.registerReceiver(application, screenOff, IntentFilter(Intent.ACTION_SCREEN_OFF), ContextCompat.RECEIVER_NOT_EXPORTED)
+        clipboard.addPrimaryClipChangedListener(clipChanged)
+    }
+
+    private fun foreground(): Boolean =
+        ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+
+    fun touched() {
+        if (vault == null) return
+        idleLock?.cancel()
+        idleLock = viewModelScope.launch {
+            delay(IDLE_LOCK)
+            if (worker != null || moving != null || securing) touched() else lock()
+        }
+    }
 
     fun unlock(activity: FragmentActivity) {
         if (unlocking) return
         unlocking = true
         unlockError = null
+        keyLost = false
         val token = session
         viewModelScope.launch {
             try {
-                val opened = Storage.unlock(activity)
-                if (token == session) {
-                    vault = opened
-                    reload()
-                    reloadNotes()
-                    incoming?.let { receive(it) }
+                when (val result = Storage.unlock(activity)) {
+                    is UnlockResult.Opened -> if (token == session && foreground()) open(result.vault, null)
+                    is UnlockResult.NeedsSecret -> if (token == session && foreground()) {
+                        pendingSecret = result.secret
+                        needsSecret = result.secret.kind
+                        secretError = null
+                    } else {
+                        result.secret.clear()
+                    }
                 }
             } catch (error: UnlockCancelled) {
                 unlockError = null
+            } catch (error: VaultKeyLost) {
+                unlockError = R.string.unlock_invalidated
+                keyLost = true
             } catch (error: KeyPermanentlyInvalidatedException) {
                 unlockError = R.string.unlock_invalidated
+                keyLost = true
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
@@ -164,7 +267,7 @@ class SejfModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun onBackground() {
-        if (unlocking) return
+        if (unlocking || securing) return
         if (awaitingExternal) {
             backgroundLock?.cancel()
             backgroundLock = viewModelScope.launch {
@@ -182,7 +285,146 @@ class SejfModel(application: Application) : AndroidViewModel(application) {
         backgroundLock = null
     }
 
+    private fun open(opened: Vault, secret: SecretBox?) {
+        vault = opened
+        activeSecret = secret
+        secretKind = Storage.secretKind(app)
+        reload()
+        reloadNotes()
+        touched()
+        incoming?.let { receive(it) }
+    }
+
+    private fun retryDelay(): Long {
+        val failures = settings.getInt("secret_failures", 0)
+        if (failures < 5) return 0
+        val wait = minOf(30_000L shl minOf(failures - 5, 7), 60 * 60 * 1000L)
+        return (settings.getLong("secret_failed_at", 0) + wait - System.currentTimeMillis()).coerceAtLeast(0)
+    }
+
+    fun submitSecret(text: String) {
+        val box = pendingSecret ?: return
+        if (checkingSecret) return
+        val wait = retryDelay()
+        if (wait > 0) {
+            secretError = app.getString(R.string.secret_wait, (wait + 999) / 1000)
+            return
+        }
+        checkingSecret = true
+        secretError = null
+        val token = session
+        viewModelScope.launch {
+            val secret = text.toCharArray()
+            try {
+                val opened = withContext(Dispatchers.Default) { Storage.openWithSecret(app, box, secret) }
+                settings.edit { remove("secret_failures").remove("secret_failed_at") }
+                if (token == session) {
+                    pendingSecret = null
+                    needsSecret = null
+                    open(opened, box)
+                }
+            } catch (error: WrongSecret) {
+                val failures = settings.getInt("secret_failures", 0) + 1
+                settings.edit {
+                    putInt("secret_failures", failures)
+                    putLong("secret_failed_at", System.currentTimeMillis())
+                }
+                if (token == session) {
+                    val delay = retryDelay()
+                    secretError = if (delay > 0) {
+                        app.getString(R.string.secret_wait, (delay + 999) / 1000)
+                    } else {
+                        app.getString(if (box.kind == SecretKind.PIN) R.string.wrong_pin else R.string.wrong_password)
+                    }
+                }
+            } catch (error: Exception) {
+                if (token == session) secretError = app.getString(R.string.unlock_failed)
+            } finally {
+                secret.fill(' ')
+                checkingSecret = false
+            }
+        }
+    }
+
+    fun cancelSecret() {
+        pendingSecret?.clear()
+        pendingSecret = null
+        needsSecret = null
+        secretError = null
+    }
+
+    fun validSecret(kind: SecretKind, text: String): Boolean = when (kind) {
+        SecretKind.PIN -> text.length in 6..32 && text.all { it in '0'..'9' }
+        SecretKind.PASSWORD -> text.length in 8..256
+    }
+
+    fun changeSecret(activity: FragmentActivity, current: String?, kind: SecretKind?, next: String?, onSuccess: () -> Unit) {
+        val opened = vault ?: return
+        if (securing) return
+        securing = true
+        settingsMessage = null
+        val token = session
+        viewModelScope.launch {
+            val currentChars = current?.toCharArray()
+            val nextChars = next?.toCharArray()
+            try {
+                val active = activeSecret
+                if (active != null) {
+                    val valid = currentChars != null &&
+                        withContext(Dispatchers.Default) { Storage.verify(active, currentChars, opened) }
+                    if (!valid) {
+                        settingsMessage = app.getString(if (active.kind == SecretKind.PIN) R.string.wrong_pin else R.string.wrong_password)
+                        return@launch
+                    }
+                }
+                val box = Storage.protect(activity, opened, kind, nextChars)
+                if (token == session) {
+                    activeSecret = box
+                    secretKind = Storage.secretKind(app)
+                    settingsMessage = app.getString(if (box == null) R.string.secret_removed else R.string.secret_saved)
+                    onSuccess()
+                }
+            } catch (error: UnlockCancelled) {
+                settingsMessage = null
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                if (token == session) settingsMessage = app.getString(R.string.secret_failed)
+            } finally {
+                currentChars?.fill(' ')
+                nextChars?.fill(' ')
+                securing = false
+            }
+        }
+    }
+
+    fun resetVault() {
+        resetting = false
+        if (vault != null || unlocking) return
+        viewModelScope.launch {
+            try {
+                withContext(Dispatchers.IO) { Storage.reset(app) }
+                settings.edit { remove("secret_failures").remove("secret_failed_at") }
+                secretKind = null
+                keyLost = false
+                unlockError = null
+            } catch (error: Exception) {
+                unlockError = R.string.reset_failed
+            }
+        }
+    }
+
     fun lock() {
+        cancelSecret()
+        activeSecret = null
+        settingsOpen = false
+        settingsMessage = null
+        idleLock?.cancel()
+        idleLock = null
+        if (copied) {
+            copied = false
+            runCatching { clipboard.clearPrimaryClip() }
+        }
         worker?.cancel()
         worker = null
         progress = null
@@ -200,16 +442,13 @@ class SejfModel(application: Application) : AndroidViewModel(application) {
         session += 1
         vault = null
         entries = emptyList()
+        damaged = emptyList()
         notes = emptyList()
         loaded = false
         message = ""
         notesError = ""
         unlockError = null
-        clearExports()
-    }
-
-    fun clearExports() {
-        if (preview == null) Storage.exports(app).deleteRecursively()
+        Storage.exports(app).deleteRecursively()
     }
 
     fun receive(uri: Uri) {
@@ -244,18 +483,29 @@ class SejfModel(application: Application) : AndroidViewModel(application) {
     private fun reload() {
         val current = vault ?: return
         loaded = false
-        entries = current.entries()
+        val listing = current.listing()
+        entries = listing.entries
+        damaged = listing.damaged + damaged.filter { it.name.endsWith(".s1note") }
         loaded = true
     }
 
     fun reloadNotes() {
         val current = vault ?: return
         try {
-            notes = current.notes()
+            val listing = current.noteListing()
+            notes = listing.notes
+            damaged = damaged.filter { it.name.endsWith(".s1") } + listing.damaged
             notesError = ""
         } catch (error: Exception) {
             notesError = app.getString(R.string.notes_read_failed)
         }
+    }
+
+    fun removeDamaged(file: File) = attempt {
+        val current = vault ?: return@attempt
+        Vault.removeDamaged(current.folder, file)
+        reload()
+        reloadNotes()
     }
 
     fun deleteNote(note: Vault.Note) {
@@ -354,25 +604,22 @@ class SejfModel(application: Application) : AndroidViewModel(application) {
             else -> PreviewKind.NONE
         }
         message = ""
-        if (kind == PreviewKind.NONE) {
-            preview = PreviewItem(null, entry.name, kind)
+        if (kind == PreviewKind.NONE || entry.size > PREVIEW_LIMIT) {
+            preview = PreviewItem(null, entry.name, if (kind == PreviewKind.NONE) kind else PreviewKind.TOO_LARGE)
             return
         }
         cancelling = false
         previewing = true
         val token = session
-        val folder = File(Storage.exports(app), UUID.randomUUID().toString())
-        val item = PreviewItem(File(folder, entry.name), entry.name, kind)
         worker = viewModelScope.launch {
+            var item: PreviewItem? = null
             try {
-                withContext(Dispatchers.IO) {
-                    if (!folder.mkdirs()) invalid()
-                    current.export(entry, item.file!!, checker())
-                }
+                val descriptor = withContext(Dispatchers.IO) { decryptToMemory(current, entry, checker()) }
+                item = PreviewItem(descriptor, entry.name, kind)
                 coroutineContext.ensureActive()
                 if (token == session) preview = item else item.remove()
             } catch (error: Throwable) {
-                item.remove()
+                item?.remove()
                 if (token == session) report(error)
             } finally {
                 if (token == session) {
@@ -445,5 +692,7 @@ class SejfModel(application: Application) : AndroidViewModel(application) {
 
     override fun onCleared() {
         lock()
+        runCatching { app.unregisterReceiver(screenOff) }
+        clipboard.removePrimaryClipChangedListener(clipChanged)
     }
 }

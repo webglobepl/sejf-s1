@@ -4,12 +4,15 @@ import org.json.JSONObject
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
+import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.nio.ByteBuffer
+import java.nio.channels.FileChannel
 import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.StandardCopyOption
+import java.nio.file.StandardOpenOption
 import java.nio.file.attribute.BasicFileAttributes
 import java.security.GeneralSecurityException
 import java.security.SecureRandom
@@ -58,7 +61,13 @@ class Vault(val folder: File, key: ByteArray) {
     private val key: SecretKey = SecretKeySpec(key.copyOf(), "AES")
     private val random = SecureRandom()
 
+    fun keyBytes(): ByteArray = key.encoded
+
     data class Entry(val file: File, val name: String, val size: Long)
+
+    data class Listing(val entries: List<Entry>, val damaged: List<File>)
+
+    data class NoteListing(val notes: List<Note>, val damaged: List<File>)
 
     private class Header(val name: String, val sealedName: ByteArray, val size: Long?)
 
@@ -98,6 +107,8 @@ class Vault(val folder: File, key: ByteArray) {
         private const val MAXIMUM_LEGACY_BOX_SIZE = 25L * 1024 * 1024 + 28
         private val MARKER = byteArrayOf(0xff.toByte(), 0xff.toByte())
         private const val REFERENCE_DATE_SECONDS = 978_307_200.0
+        const val MAXIMUM_NOTE_SIZE = 16L * 1024 * 1024
+        const val MAXIMUM_NAME_BYTES = 255
 
         fun number(value: Long): ByteArray = ByteBuffer.allocate(8).putLong(value).array()
 
@@ -138,6 +149,41 @@ class Vault(val folder: File, key: ByteArray) {
             }
 
         fun validName(name: String): Boolean = name.isNotEmpty() && name != "." && name != ".." && !name.contains('/')
+
+        fun safeName(raw: String): String {
+            val cleaned = buildString {
+                raw.codePoints().forEach { point ->
+                    val type = Character.getType(point)
+                    val invisible = type == Character.FORMAT.toInt() || type == Character.UNASSIGNED.toInt() ||
+                        type == Character.PRIVATE_USE.toInt() || type == Character.SURROGATE.toInt()
+                    val control = type == Character.CONTROL.toInt() || type == Character.LINE_SEPARATOR.toInt() ||
+                        type == Character.PARAGRAPH_SEPARATOR.toInt()
+                    if (!invisible) appendCodePoint(if (point == '/'.code || control) '_'.code else point)
+                }
+            }.trim()
+            var name = cleaned
+            if (name.toByteArray().size > MAXIMUM_NAME_BYTES) {
+                val dot = name.lastIndexOf('.')
+                val extension = if (dot > 0 && name.length - dot <= 16) name.substring(dot) else ""
+                var stem = name.substring(0, name.length - extension.length)
+                while (stem.isNotEmpty() && (stem + extension).toByteArray().size > MAXIMUM_NAME_BYTES) {
+                    stem = stem.substring(0, stem.offsetByCodePoints(stem.length, -1))
+                }
+                name = stem.trimEnd() + extension
+            }
+            return name.takeIf { validName(it) } ?: "file"
+        }
+
+        fun syncFolder(folder: File) {
+            FileChannel.open(folder.toPath(), StandardOpenOption.READ).use { it.force(true) }
+        }
+
+        fun removeDamaged(folder: File, file: File) {
+            if (file.parentFile?.canonicalFile != folder.canonicalFile) invalid()
+            if (!file.name.endsWith(".s1") && !file.name.endsWith(".s1note")) invalid()
+            if (!file.delete()) invalid()
+            syncFolder(folder)
+        }
     }
 
     private fun seal(data: ByteArray, aad: ByteArray, length: Int = data.size): ByteArray {
@@ -187,20 +233,33 @@ class Vault(val folder: File, key: ByteArray) {
         return Header(name, sealed, size)
     }
 
-    fun entries(): List<Entry> {
+    private fun entry(file: File): Entry = FileInputStream(file).use { input ->
+        val info = header(input, file)
+        info.size?.let { return@use Entry(file, info.name, it) }
+        val start = input.channel.position()
+        val end = input.channel.size()
+        if (end < start + OVERHEAD) invalid()
+        Entry(file, info.name, end - start - OVERHEAD)
+    }
+
+    fun listing(): Listing {
         val files = folder.listFiles() ?: invalid()
         val collator = Collator.getInstance().apply { strength = Collator.SECONDARY }
-        return files.filter { it.name.endsWith(".s1") }.map { file ->
-            FileInputStream(file).use { input ->
-                val info = header(input, file)
-                info.size?.let { return@use Entry(file, info.name, it) }
-                val start = input.channel.position()
-                val end = input.channel.size()
-                if (end < start + OVERHEAD) invalid()
-                Entry(file, info.name, end - start - OVERHEAD)
+        val entries = mutableListOf<Entry>()
+        val damaged = mutableListOf<File>()
+        for (file in files.filter { it.name.endsWith(".s1") }) {
+            try {
+                entries += entry(file)
+            } catch (error: VaultException) {
+                damaged += file
+            } catch (error: IOException) {
+                damaged += file
             }
-        }.sortedWith { a, b -> collator.compare(a.name, b.name) }
+        }
+        return Listing(entries.sortedWith { a, b -> collator.compare(a.name, b.name) }, damaged.sortedBy { it.name })
     }
+
+    fun entries(): List<Entry> = listing().entries
 
     private fun chunks(size: Long, check: () -> Unit, action: (Long, Int) -> Unit) {
         var offset = 0L
@@ -295,6 +354,7 @@ class Vault(val folder: File, key: ByteArray) {
             if (verified != size || source.version() != original) invalid()
             check()
             Files.move(temporary.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE)
+            syncFolder(folder)
         } finally {
             temporary.delete()
         }
@@ -332,6 +392,7 @@ class Vault(val folder: File, key: ByteArray) {
 
     fun remove(entry: Entry) {
         if (!entry.file.delete()) invalid()
+        syncFolder(folder)
     }
 
     private fun noteFile(id: UUID) = File(folder, id.toString().uppercase() + ".s1note")
@@ -367,26 +428,46 @@ class Vault(val folder: File, key: ByteArray) {
         val file = noteFile(note.id)
         val temporary = File(folder, file.name + ".partial")
         try {
+            val sealed = seal(encode(note), file.name.toByteArray())
+            if (sealed.size > MAXIMUM_NOTE_SIZE) invalid()
             FileOutputStream(temporary).use {
-                it.write(seal(encode(note), file.name.toByteArray()))
+                it.write(sealed)
                 it.fd.sync()
             }
             Files.move(temporary.toPath(), file.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+            syncFolder(folder)
         } finally {
             temporary.delete()
         }
     }
 
-    fun notes(): List<Note> {
-        val files = folder.listFiles() ?: invalid()
-        return files.filter { it.name.endsWith(".s1note") }.map { file ->
-            val note = decode(open(file.readBytes(), file.name.toByteArray()))
-            if (noteFile(note.id).name != file.name) invalid()
-            note
-        }.sortedByDescending { it.modified }
+    private fun note(file: File): Note {
+        if (file.length() > MAXIMUM_NOTE_SIZE) invalid()
+        val note = decode(open(file.readBytes(), file.name.toByteArray()))
+        if (noteFile(note.id).name != file.name) invalid()
+        return note
     }
+
+    fun noteListing(): NoteListing {
+        val files = folder.listFiles() ?: invalid()
+        val notes = mutableListOf<Note>()
+        val damaged = mutableListOf<File>()
+        for (file in files.filter { it.name.endsWith(".s1note") }) {
+            try {
+                notes += note(file)
+            } catch (error: VaultException) {
+                damaged += file
+            } catch (error: IOException) {
+                damaged += file
+            }
+        }
+        return NoteListing(notes.sortedByDescending { it.modified }, damaged.sortedBy { it.name })
+    }
+
+    fun notes(): List<Note> = noteListing().notes
 
     fun deleteNote(id: UUID) {
         if (!noteFile(id).delete()) invalid()
+        syncFolder(folder)
     }
 }

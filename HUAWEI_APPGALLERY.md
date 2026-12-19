@@ -21,7 +21,7 @@ Wgrywaj APK podpisany własnym kluczem (`~/.android-keys/sejf-s1-release.jks`) i
 
 ## Co jest gotowe
 
-- APK: najnowszy plik z [Releases](https://github.com/webglobepl/sejf-s1/releases), np. `SejfS1-1.0.apk`. Identyfikator `pl.webglobe.sejf`, Android 11 lub nowszy. AppGallery przyjmuje zwykły APK, AAB nie jest potrzebny.
+- APK: najnowszy plik z [Releases](https://github.com/webglobepl/sejf-s1/releases), np. `SejfS1-1.0.1.apk`. Identyfikator `pl.webglobe.sejf`, Android 11 lub nowszy. AppGallery przyjmuje zwykły APK, AAB nie jest potrzebny.
 - Grafiki w [`android/appgallery/`](android/appgallery):
   - `icon-216.png`: ikona 216 × 216,
   - `screenshots/pl/`, `screenshots/en/`: po 6 zrzutów telefonu, 1080 × 1920 (9:16), PNG poniżej 2 MB.
@@ -61,7 +61,8 @@ How to test:
 3. Tap "Move to Vault" and pick any file. Choose "Copy only" to keep the original, or "Move": after the encrypted copy is verified, the original is deleted.
 4. Tap a file to preview it (images, PDF, text). Use the "…" menu to export or remove it.
 5. Tap "New note" to create an encrypted note. Notes save automatically. Swipe left to delete.
-6. The vault locks automatically when the app goes to the background.
+6. Optional: the gear icon opens Settings, where you can add a vault PIN or password. It is off by default.
+7. The vault locks automatically when the app goes to the background.
 ```
 
 ## Prywatność

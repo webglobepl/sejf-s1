@@ -59,7 +59,10 @@ class VaultTest {
             assertArrayEquals(data, target.readBytes())
             rejects { vault.export(entry, target) }
             target.delete()
-            rejects { Vault(root, randomKey()).entries() }
+            Vault(root, randomKey()).listing().let {
+                assertTrue(it.entries.isEmpty())
+                assertEquals(listOf(entry.file), it.damaged)
+            }
             val bytes = entry.file.readBytes()
             assertFalse(contains(bytes, entry.name.toByteArray()))
             fun damaged(record: ByteArray) {
@@ -214,16 +217,78 @@ class VaultTest {
         note = note.copy(text = "Nowa treść")
         vault.saveNote(note)
         assertEquals(listOf(note), vault.notes())
-        rejects { Vault(root, randomKey()).notes() }
+        assertEquals(listOf(noteFile), Vault(root, randomKey()).noteListing().damaged)
         rejects { vault.saveNote(Vault.Note()) }
         val broken = noteFile.readBytes()
         broken[0] = (broken[0].toInt() xor 1).toByte()
         noteFile.writeBytes(broken)
-        rejects { vault.notes() }
+        assertTrue(vault.notes().isEmpty())
+        assertEquals(listOf(noteFile), vault.noteListing().damaged)
         vault.deleteNote(note.id)
         assertTrue(vault.notes().isEmpty())
         assertEquals("pierwsza linia", Vault.Note(text = "\n  pierwsza linia\ndruga").label("Untitled"))
         assertEquals("Untitled", Vault.Note(text = "  ").label("Untitled"))
+    }
+
+    @Test
+    fun damagedItemsAndNames() {
+        val good = File(root, "dobry.txt").also { it.writeBytes(byteArrayOf(1, 2, 3)) }
+        vault.store(FileSource(good))
+        val note = Vault.Note(title = "Notatka")
+        vault.saveNote(note)
+        val junk = File(root, UUID.randomUUID().toString().uppercase() + ".s1").also { it.writeBytes(ByteArray(100) { 7 }) }
+        val empty = File(root, UUID.randomUUID().toString().uppercase() + ".s1").also { it.writeBytes(ByteArray(0)) }
+        val folder = File(root, UUID.randomUUID().toString().uppercase() + ".s1").also { it.mkdir() }
+        val badNote = File(root, UUID.randomUUID().toString().uppercase() + ".s1note").also { it.writeBytes(ByteArray(64) { 3 }) }
+        val hugeNote = File(root, UUID.randomUUID().toString().uppercase() + ".s1note")
+        java.io.RandomAccessFile(hugeNote, "rw").use { it.setLength(Vault.MAXIMUM_NOTE_SIZE + 1) }
+        val listing = vault.listing()
+        assertEquals(listOf(good.name), listing.entries.map { it.name })
+        assertEquals(listOf(junk, empty, folder).sortedBy { it.name }, listing.damaged)
+        val notes = vault.noteListing()
+        assertEquals(listOf(note), notes.notes)
+        assertEquals(listOf(badNote, hugeNote).sortedBy { it.name }, notes.damaged)
+        rejects { vault.saveNote(Vault.Note(text = "x".repeat(Vault.MAXIMUM_NOTE_SIZE.toInt()))) }
+        val other = File(root, "inny.txt").also { it.writeBytes(byteArrayOf(4, 5, 6)) }
+        assertFalse(vault.store(FileSource(other)).duplicate)
+        rejects { Vault.removeDamaged(root, good) }
+        rejects { Vault.removeDamaged(File(root, "inny"), junk) }
+        Vault.removeDamaged(root, junk)
+        Vault.removeDamaged(root, badNote)
+        assertFalse(junk.exists() || badNote.exists())
+        assertEquals(2, vault.entries().size)
+
+        assertEquals("fakturafdp.exe", Vault.safeName("faktura\u202Efdp.exe"))
+        assertEquals("a_b_c", Vault.safeName("a/b\u0000c"))
+        assertEquals("file", Vault.safeName(" \u200B "))
+        assertEquals("file", Vault.safeName(".."))
+        assertEquals("zażółć.txt", Vault.safeName("  zażółć.txt "))
+        val long = Vault.safeName("ż".repeat(300) + ".pdf")
+        assertTrue(long.toByteArray().size <= Vault.MAXIMUM_NAME_BYTES)
+        assertTrue(long.endsWith(".pdf") && long.startsWith("żż"))
+        Vault.syncFolder(root)
+    }
+
+    @Test
+    fun vaultCode() {
+        val key = randomKey()
+        val box = Storage.sealInner(key, SecretKind.PIN, "123456".toCharArray())
+        assertEquals(60, box.box.size)
+        assertArrayEquals(key, Storage.openInner(box, "123456".toCharArray()))
+        try {
+            Storage.openInner(box, "123457".toCharArray())
+            fail("Expected wrong code")
+        } catch (error: WrongSecret) {
+        }
+        try {
+            Storage.openInner(box.copy(kind = SecretKind.PASSWORD), "123456".toCharArray())
+            fail("Expected wrong code")
+        } catch (error: WrongSecret) {
+        }
+        val opened = Vault(root, key)
+        assertTrue(Storage.verify(box, "123456".toCharArray(), opened))
+        assertFalse(Storage.verify(box, "000000".toCharArray(), opened))
+        assertFalse(Storage.verify(box, "123456".toCharArray(), Vault(root, randomKey())))
     }
 
     @Test

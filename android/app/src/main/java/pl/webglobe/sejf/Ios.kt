@@ -1,5 +1,7 @@
 package pl.webglobe.sejf
 
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -194,6 +196,11 @@ class AlertButton(val label: String, val role: AlertRole = AlertRole.DEFAULT, va
 @Composable
 fun IosAlert(title: String, message: String?, buttons: List<AlertButton>, onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss) {
+        val view = LocalView.current
+        DisposableEffect(view) {
+            view.filterTouchesWhenObscured = true
+            onDispose {}
+        }
         Column(
             Modifier
                 .width(270.dp)
