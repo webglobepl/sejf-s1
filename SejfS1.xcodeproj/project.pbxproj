@@ -1,51 +1,209 @@
+// !$*UTF8*$!
 {
- archiveVersion = 1;
- classes = {};
- objectVersion = 56;
- objects = {
- 000000000000000000000001 = { isa = PBXProject; buildConfigurationList = 000000000000000000000002; compatibilityVersion = "Xcode 14.0"; developmentRegion = pl; knownRegions = (pl, Base); mainGroup = 000000000000000000000003; productRefGroup = 000000000000000000000004; projectDirPath = ""; projectRoot = ""; targets = (000000000000000000000005); };
- 000000000000000000000002 = { isa = XCConfigurationList; buildConfigurations = (000000000000000000000006, 000000000000000000000007); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
- 000000000000000000000003 = { isa = PBXGroup; children = (000000000000000000000008, 000000000000000000000004); sourceTree = "<group>"; };
- 000000000000000000000004 = { isa = PBXGroup; children = (000000000000000000000009); name = Products; sourceTree = "<group>"; };
- 000000000000000000000005 = { isa = PBXNativeTarget; buildConfigurationList = 000000000000000000000010; buildPhases = (000000000000000000000011); buildRules = (); dependencies = (); name = SejfS1; productName = SejfS1; productReference = 000000000000000000000009; productType = "com.apple.product-type.application"; };
- 000000000000000000000008 = { isa = PBXGroup; children = (000000000000000000000012, 000000000000000000000013, 000000000000000000000014); path = Sejf; sourceTree = "<group>"; };
- 000000000000000000000009 = { isa = PBXFileReference; explicitFileType = wrapper.application; path = SejfS1.app; sourceTree = BUILT_PRODUCTS_DIR; };
- 000000000000000000000010 = { isa = XCConfigurationList; buildConfigurations = (000000000000000000000018, 000000000000000000000019); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
- 000000000000000000000011 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (000000000000000000000015, 000000000000000000000016, 000000000000000000000017); runOnlyForDeploymentPostprocessing = 0; };
- 000000000000000000000012 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
- 000000000000000000000015 = { isa = PBXBuildFile; fileRef = 000000000000000000000012; };
- 000000000000000000000013 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vault.swift; sourceTree = "<group>"; };
- 000000000000000000000016 = { isa = PBXBuildFile; fileRef = 000000000000000000000013; };
- 000000000000000000000014 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Unlock.swift; sourceTree = "<group>"; };
- 000000000000000000000017 = { isa = PBXBuildFile; fileRef = 000000000000000000000014; };
- 000000000000000000000006 = { isa = XCBuildConfiguration; name = Debug; buildSettings = { SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SWIFT_VERSION = 5.0; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; }; };
- 000000000000000000000018 = { isa = XCBuildConfiguration; name = Debug; buildSettings = {
-  PRODUCT_NAME = SejfS1;
-  PRODUCT_BUNDLE_IDENTIFIER = pl.webglobe.SejfS1;
-  TARGETED_DEVICE_FAMILY = 1;
-  CODE_SIGN_STYLE = Automatic;
-  GENERATE_INFOPLIST_FILE = YES;
-  CURRENT_PROJECT_VERSION = 1;
-  MARKETING_VERSION = 0.1;
-  INFOPLIST_KEY_CFBundleDisplayName = "Sejf S1";
-  INFOPLIST_KEY_NSFaceIDUsageDescription = "Face ID odblokowuje Twoje pliki w Sejfie S1.";
-  INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-  INFOPLIST_KEY_UILaunchScreen_Generation = YES;
- }; };
- 000000000000000000000007 = { isa = XCBuildConfiguration; name = Release; buildSettings = { SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SWIFT_VERSION = 5.0; SWIFT_OPTIMIZATION_LEVEL = "-O"; }; };
- 000000000000000000000019 = { isa = XCBuildConfiguration; name = Release; buildSettings = {
-  PRODUCT_NAME = SejfS1;
-  PRODUCT_BUNDLE_IDENTIFIER = pl.webglobe.SejfS1;
-  TARGETED_DEVICE_FAMILY = 1;
-  CODE_SIGN_STYLE = Automatic;
-  GENERATE_INFOPLIST_FILE = YES;
-  CURRENT_PROJECT_VERSION = 1;
-  MARKETING_VERSION = 0.1;
-  INFOPLIST_KEY_CFBundleDisplayName = "Sejf S1";
-  INFOPLIST_KEY_NSFaceIDUsageDescription = "Face ID odblokowuje Twoje pliki w Sejfie S1.";
-  INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-  INFOPLIST_KEY_UILaunchScreen_Generation = YES;
- }; };
- };
- rootObject = 000000000000000000000001;
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		000000000000000000000015 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000012 /* App.swift */; };
+		000000000000000000000016 /* Vault.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000013 /* Vault.swift */; };
+		000000000000000000000017 /* Unlock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000014 /* Unlock.swift */; };
+		000000000000000000000021 /* Notes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000020 /* Notes.swift */; };
+		000000000000000000000023 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000022 /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		000000000000000000000009 /* SejfS1.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = SejfS1.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000000000000012 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
+		000000000000000000000013 /* Vault.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vault.swift; sourceTree = "<group>"; };
+		000000000000000000000014 /* Unlock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Unlock.swift; sourceTree = "<group>"; };
+		000000000000000000000020 /* Notes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notes.swift; sourceTree = "<group>"; };
+		000000000000000000000022 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		000000000000000000000024 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		000000000000000000000003 = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000008 /* Sejf */,
+				000000000000000000000004 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		000000000000000000000004 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000009 /* SejfS1.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		000000000000000000000008 /* Sejf */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000012 /* App.swift */,
+				000000000000000000000013 /* Vault.swift */,
+				000000000000000000000014 /* Unlock.swift */,
+				000000000000000000000020 /* Notes.swift */,
+				000000000000000000000022 /* Assets.xcassets */,
+				000000000000000000000024 /* Info.plist */,
+			);
+			path = Sejf;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		000000000000000000000005 /* SejfS1 */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 000000000000000000000010 /* Build configuration list for PBXNativeTarget "SejfS1" */;
+			buildPhases = (
+				000000000000000000000011 /* Sources */,
+				000000000000000000000025 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SejfS1;
+			productName = SejfS1;
+			productReference = 000000000000000000000009 /* SejfS1.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		000000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+			};
+			buildConfigurationList = 000000000000000000000002 /* Build configuration list for PBXProject "SejfS1" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = pl;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				pl,
+				Base,
+			);
+			mainGroup = 000000000000000000000003;
+			productRefGroup = 000000000000000000000004 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				000000000000000000000005 /* SejfS1 */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		000000000000000000000011 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000015 /* App.swift in Sources */,
+				000000000000000000000016 /* Vault.swift in Sources */,
+				000000000000000000000017 /* Unlock.swift in Sources */,
+				000000000000000000000021 /* Notes.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXResourcesBuildPhase section */
+		000000000000000000000025 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000023 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		000000000000000000000006 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		000000000000000000000007 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		000000000000000000000018 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Sejf/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Sejf S1";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Face ID odblokowuje Twoje pliki w Sejfie S1.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = pl.webglobe.SejfS1;
+				PRODUCT_NAME = SejfS1;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		000000000000000000000019 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Sejf/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Sejf S1";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Face ID odblokowuje Twoje pliki w Sejfie S1.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = pl.webglobe.SejfS1;
+				PRODUCT_NAME = SejfS1;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		000000000000000000000002 /* Build configuration list for PBXProject "SejfS1" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				000000000000000000000006 /* Debug */,
+				000000000000000000000007 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		000000000000000000000010 /* Build configuration list for PBXNativeTarget "SejfS1" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				000000000000000000000018 /* Debug */,
+				000000000000000000000019 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 000000000000000000000001 /* Project object */;
 }

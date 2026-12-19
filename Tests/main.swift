@@ -126,3 +126,26 @@ try Data(repeating: 88, count: 8192).write(to: cancelSource, options: .atomic)
 let replaced = Vault.finishMove(cancelImport) { _ in fatalError("Replaced") }
 precondition(replaced == .retained)
 print("OK cancelled move and replaced source")
+
+var note = Vault.Note(title: "Moja notatka", text: "Tajna treść 🔐\nDruga linia")
+try vault.saveNote(note)
+let noteFile = root.appendingPathComponent(note.id.uuidString + ".s1note")
+let ciphertext = try Data(contentsOf: noteFile)
+precondition(ciphertext.range(of: Data(note.title.utf8)) == nil)
+precondition(ciphertext.range(of: Data(note.text.utf8)) == nil)
+let roundTrip = try vault.notes()
+precondition(roundTrip == [note])
+note.text = "Nowa treść"
+try vault.saveNote(note)
+let edited = try vault.notes()
+precondition(edited == [note])
+rejects { _ = try Vault(folder: root, key: SymmetricKey(size: .bits256)).notes() }
+rejects { try vault.saveNote(Vault.Note()) }
+var broken = try Data(contentsOf: noteFile)
+broken[0] ^= 1
+try broken.write(to: noteFile)
+rejects { _ = try vault.notes() }
+try vault.deleteNote(note.id)
+let remaining = try vault.notes()
+precondition(remaining.isEmpty && manager.fileExists(atPath: oldURL.path))
+print("OK encrypted note, edit, wrong key, corruption, delete")

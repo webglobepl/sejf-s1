@@ -1,6 +1,6 @@
 # Sejf S1
 
-Prototyp lokalnego sejfu na iPhone’a z iOS 17 lub nowszym. Bez konta w aplikacji, serwera i abonamentu. Wersja do testów na kopiach danych. Nie przeszła jeszcze testów na iPhonie ani audytu bezpieczeństwa.
+Prototyp lokalnego sejfu na iPhone’a z iOS 17 lub nowszym. Bez konta w aplikacji, serwera i abonamentu. Wersja do testów na kopiach danych. Uruchamiana na iPhonie z Xcode. Nie przeszła audytu bezpieczeństwa.
 
 ## Instalacja na własnym iPhonie
 
@@ -17,9 +17,25 @@ Usunięcie z iCloud Drive obejmuje wszystkie zsynchronizowane urządzenia. Plik 
 
 Ponowne dodanie identycznej zawartości wykorzystuje istniejący wpis, także pod inną nazwą. Jeśli nazwa jest już zajęta przez inny plik, zmień ją przed importem. Sejf nie usuwa automatycznie wcześniej utworzonych duplikatów.
 
+### Otwieranie z aplikacji Pliki i innych aplikacji
+
+iOS nie pozwala dodać własnej pozycji „Do Sejfu” w menu kontekstowym Plików obok „Tagi”. Sejf S1 rejestruje się jako aplikacja, która może otworzyć dowolny plik. W Plikach wybierz „Udostępnij” lub „Otwórz w”, a potem „Sejf S1”. Odblokuj sejf i potwierdź import.
+
+- Gdy iOS przekaże sam plik z prawem zapisu, Sejf oferuje „Przenieś” i „Tylko skopiuj”, tak jak przy „Przenieś do sejfu”.
+- Gdy iOS przekaże kopię w folderze Inbox aplikacji lub dostęp tylko do odczytu, Sejf oferuje wyłącznie kopiowanie i ostrzega, że oryginał zostaje na miejscu. Kopię z Inbox Sejf usuwa po imporcie, anulowaniu lub zablokowaniu.
+- Anulowanie zawsze pozostawia oryginał bez zmian. Identyczny plik nie tworzy duplikatu. Inny plik o zajętej nazwie zostaje na miejscu, a Sejf zgłasza konflikt.
+
+### Notatki
+
+Sekcja „Notatki” przechowuje tekst w sejfie. Tytuł i treść są szyfrowane AES-GCM tym samym kluczem co pliki. Każda notatka jest osobnym plikiem `.s1note`. Zmiany zapisują się automatycznie podczas pisania, po przejściu w tło i po stuknięciu „Gotowe”. Pustej notatki Sejf nie zapisuje. Aby usunąć notatkę, przesuń ją w lewo na liście i potwierdź.
+
 Stuknij nazwę, aby otworzyć podgląd Quick Look. Obsługiwane formaty zależą od iOS. Menu „…” umożliwia eksport lub usunięcie wpisu. Podgląd i eksport wymagają miejsca na odszyfrowaną kopię w prywatnym katalogu tymczasowym aplikacji. Sejf usuwa ją po zamknięciu podglądu, zakończeniu eksportu, zablokowaniu lub przy kolejnym uruchomieniu po awarii. Wyeksportowany plik pozostaje poza ochroną sejfu.
 
 Rozmiar pliku zależy od wolnego miejsca. Podczas importu pozostaw aplikację na ekranie. Do końca sprawdzania kopii możesz anulować import. Po przekazaniu operacji do kosza systemowego nie można jej już anulować w sejfie. Podczas oczekiwania na iOS możesz otworzyć zapisaną kopię.
+
+## Ikona
+
+Ikona aplikacji i logo na ekranie odblokowania to kłódka z katalogu `Sejf/Assets.xcassets` (`AppIcon` i `Logo`).
 
 ## Ochrona i ograniczenia
 
@@ -30,10 +46,12 @@ Katalog sejfu jest wyłączony z kopii zapasowej. Utrata urządzenia, usunięcie
 ## Testy na macOS
 
 ```sh
-swiftc Sejf/Vault.swift Tests/main.swift -o /tmp/sejf-s1-tests && /tmp/sejf-s1-tests
+swiftc -warnings-as-errors Sejf/Vault.swift Tests/main.swift -o /tmp/sejf-s1-tests && /tmp/sejf-s1-tests; rm -f /tmp/sejf-s1-tests
 ```
 
-Na urządzeniu sprawdź anulowanie Face ID, powrót z tła, import i eksport dokumentu testowego, zgodność bajtów oraz dostęp po kolejnym uruchomieniu z Xcode.
+Testy obejmują też szyfrowanie, edycję i usuwanie notatek oraz odrzucenie notatki przy złym kluczu lub uszkodzeniu.
+
+Na urządzeniu sprawdź anulowanie Face ID, notatki, „Otwórz w” → „Sejf S1”, powrót z tła, import i eksport dokumentu testowego, zgodność bajtów oraz dostęp po kolejnym uruchomieniu z Xcode.
 
 ## Autor i licencja
 

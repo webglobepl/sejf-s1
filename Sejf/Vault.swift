@@ -255,3 +255,54 @@ struct Vault: Sendable {
         }
     }
 }
+
+extension Vault {
+    struct Note: Codable, Identifiable, Equatable, Sendable {
+        var id = UUID()
+        var title = ""
+        var text = ""
+        var modified = Date()
+
+        var isEmpty: Bool {
+            title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+            text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }
+
+        var label: String {
+            let name = title.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !name.isEmpty { return name }
+            let first = text.trimmingCharacters(in: .whitespacesAndNewlines).prefix { !$0.isNewline }
+            return first.isEmpty ? "Bez tytułu" : String(first.prefix(80))
+        }
+    }
+
+    private func noteURL(_ id: UUID) -> URL {
+        folder.appendingPathComponent(id.uuidString + ".s1note")
+    }
+
+    func saveNote(_ note: Note) throws {
+        guard !note.isEmpty else { throw Failure.invalid }
+        let url = noteURL(note.id)
+        let bytes = try JSONEncoder().encode(note)
+        let box = try AES.GCM.seal(bytes, using: key, authenticating: Data(url.lastPathComponent.utf8))
+        guard let encrypted = box.combined else { throw Failure.invalid }
+        try encrypted.write(to: url, options: [.atomic, .completeFileProtection])
+    }
+
+    func notes() throws -> [Note] {
+        try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+            .filter { $0.pathExtension == "s1note" }
+            .map { url in
+                let box = try AES.GCM.SealedBox(combined: Data(contentsOf: url))
+                let bytes = try AES.GCM.open(box, using: key, authenticating: Data(url.lastPathComponent.utf8))
+                let note = try JSONDecoder().decode(Note.self, from: bytes)
+                guard noteURL(note.id).lastPathComponent == url.lastPathComponent else { throw Failure.invalid }
+                return note
+            }
+            .sorted { $0.modified > $1.modified }
+    }
+
+    func deleteNote(_ id: UUID) throws {
+        try FileManager.default.removeItem(at: noteURL(id))
+    }
+}

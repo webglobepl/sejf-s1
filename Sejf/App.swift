@@ -22,16 +22,22 @@ struct Home: View {
     @State private var busy = false
     @State private var failed = false
     @State private var session = UUID()
+    @State private var incoming: URL?
 
     var body: some View {
         ZStack {
             if let vault {
-                Contents(vault: vault) { lock() }
+                Contents(vault: vault, incoming: $incoming) { lock() }
                     .opacity(phase == .active ? 1 : 0)
             } else {
                 VStack(spacing: 24) {
-                    Image(systemName: "lock.shield.fill").font(.system(size: 76)).foregroundStyle(.teal)
+                    Image("Logo").resizable().scaledToFit().frame(width: 112, height: 112)
+                        .clipShape(RoundedRectangle(cornerRadius: 25, style: .continuous))
+                        .accessibilityHidden(true)
                     Text("Sejf S1").font(.largeTitle.bold())
+                    if incoming != nil {
+                        Text("Odblokuj sejf, aby dodać plik.").font(.callout)
+                    }
                     Button("Odblokuj") {
                         busy = true
                         let token = session
@@ -51,12 +57,18 @@ struct Home: View {
             }
         }
         .tint(.teal)
+        .onOpenURL { url in
+            guard url.isFileURL, !url.hasDirectoryPath else { return }
+            incoming = url
+        }
         .onChange(of: phase) { _, value in
             if value == .background { lock() }
         }
     }
 
     private func lock() {
+        incoming = nil
+        Inbox.clear()
         session = UUID()
         vault = nil
         failed = false
@@ -131,12 +143,34 @@ struct PreviewSheet: View {
     }
 }
 
+enum Inbox {
+    static var folders: [URL] {
+        let home = URL(fileURLWithPath: NSHomeDirectory()).resolvingSymlinksInPath()
+        return [home.appendingPathComponent("Documents/Inbox"), home.appendingPathComponent("tmp/Inbox")]
+    }
+
+    static func contains(_ url: URL) -> Bool {
+        let path = url.resolvingSymlinksInPath().path
+        return folders.contains { path.hasPrefix($0.path + "/") }
+    }
+
+    static func discard(_ url: URL) {
+        if contains(url) { try? FileManager.default.removeItem(at: url) }
+    }
+
+    static func clear() {
+        for folder in folders { try? FileManager.default.removeItem(at: folder) }
+    }
+}
+
 struct Contents: View {
     let vault: Vault
+    @Binding var incoming: URL?
     let lock: () -> Void
     @State private var entries: [Vault.Entry] = []
     @State private var importing = false
     @State private var selectedSource: URL?
+    @State private var copyOnly = false
     @State private var exporting = false
     @State private var document: Export?
     @State private var preview: Export?
@@ -178,6 +212,7 @@ struct Contents: View {
                 } footer: {
                     Text("Po sprawdzeniu pliku Sejf przeniesie oryginał do kosza. Zachowaj bezpieczną kopię poza sejfem. Usunięcie aplikacji lub wyłączenie kodu iPhone’a grozi utratą danych.")
                 }
+                NotesSection(vault: vault).disabled(worker != nil)
                 Section("Zaszyfrowane kopie (\(entries.count))") {
                     ForEach(entries) { entry in
                         HStack {
@@ -209,6 +244,29 @@ struct Contents: View {
             .navigationTitle("Sejf S1")
             .toolbar { Button("Zablokuj", systemImage: "lock.fill", action: lock) }
             .onAppear { attempt { try reload() } }
+            .onChange(of: incoming, initial: true) { _, url in
+                guard let url else { return }
+                incoming = nil
+                guard selectedSource == nil, worker == nil, moving == nil else {
+                    Inbox.discard(url)
+                    message = "Trwa inna operacja. Otwórz plik ponownie po jej zakończeniu."
+                    return
+                }
+                let path = url.resolvingSymlinksInPath().path
+                let home = URL(fileURLWithPath: NSHomeDirectory()).resolvingSymlinksInPath().path
+                if path.hasPrefix(home + "/") {
+                    guard Inbox.contains(url) else {
+                        message = "Wybierz oryginał przez „Przenieś do sejfu”."
+                        return
+                    }
+                    copyOnly = true
+                } else {
+                    let scoped = url.startAccessingSecurityScopedResource()
+                    defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+                    copyOnly = !scoped || !FileManager.default.isWritableFile(atPath: url.path)
+                }
+                selectedSource = url
+            }
             .onDisappear {
                 worker?.cancel()
                 preview?.remove()
@@ -216,16 +274,19 @@ struct Contents: View {
             }
             .sheet(item: $preview) { item in PreviewSheet(item: item) }
             .fileImporter(isPresented: $importing, allowedContentTypes: [.data]) { result in
+                copyOnly = false
                 attempt { selectedSource = try result.get() }
             }
-            .alert("Przenieść plik do sejfu?", isPresented: Binding(
+            .alert(copyOnly ? "Skopiować plik do sejfu?" : "Przenieść plik do sejfu?", isPresented: Binding(
                 get: { selectedSource != nil }, set: { if !$0 { selectedSource = nil } }
             ), presenting: selectedSource) { url in
-                Button("Przenieś", role: .destructive) { importFile(url, move: true) }
+                if !copyOnly {
+                    Button("Przenieś", role: .destructive) { importFile(url, move: true) }
+                }
                 Button("Tylko skopiuj") { importFile(url, move: false) }
-                Button("Anuluj", role: .cancel) {}
+                Button("Anuluj", role: .cancel) { Inbox.discard(url) }
             } message: { url in
-                Text("„\(url.lastPathComponent)”\nPo sprawdzeniu zawartości oryginał trafi do kosza, również gdy identyczny plik jest już w sejfie. Usunięcie z iCloud Drive obejmie wszystkie urządzenia. Sejf nie ma kopii zapasowej.")
+                Text(copyOnly ? "„\(url.lastPathComponent)”\niOS przekazał kopię lub dostęp tylko do odczytu. Oryginał pozostanie na miejscu." : "„\(url.lastPathComponent)”\nPo sprawdzeniu zawartości oryginał trafi do kosza, również gdy identyczny plik jest już w sejfie. Usunięcie z iCloud Drive obejmie wszystkie urządzenia. Sejf nie ma kopii zapasowej.")
             }
             .fileExporter(isPresented: $exporting, item: document, contentTypes: [.data],
                           defaultFilename: document?.url.lastPathComponent) { result in
@@ -254,7 +315,7 @@ struct Contents: View {
             if worker != nil { progress = value }
         }
         worker = Task {
-            defer { worker = nil; progress = nil; cancelling = false }
+            defer { worker = nil; progress = nil; cancelling = false; Inbox.discard(url) }
             let job = Task.detached(priority: .userInitiated) {
                 let scoped = url.startAccessingSecurityScopedResource()
                 defer { if scoped { url.stopAccessingSecurityScopedResource() } }
@@ -273,7 +334,7 @@ struct Contents: View {
                 try reload()
                 let saved = stored.duplicate ? "Ten plik już jest w sejfie jako „\(stored.entry.name)”. " : "Zapisano w sejfie. "
                 guard move, !Task.isCancelled else {
-                    message = saved + "Oryginał pozostał w Plikach."
+                    message = saved + "Oryginał pozostał na miejscu."
                     return
                 }
                 moveOriginal(url, stored: stored, saved: saved)
