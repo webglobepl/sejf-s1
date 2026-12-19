@@ -7,7 +7,7 @@ func unlock() async throws -> Vault {
     let context = LAContext()
     defer { context.invalidate() }
     guard try await context.evaluatePolicy(.deviceOwnerAuthentication,
-                                            localizedReason: "Otwórz Sejf S1") else { throw Vault.Failure.invalid }
+                                            localizedReason: String(localized: "Open Sejf S1")) else { throw Vault.Failure.invalid }
     let manager = FileManager.default
     var folder = try manager.url(for: .applicationSupportDirectory, in: .userDomainMask,
                                  appropriateFor: nil, create: true).appendingPathComponent("S1")

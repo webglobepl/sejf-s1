@@ -8,8 +8,8 @@ struct NotesSection: View {
     @State private var error = ""
 
     var body: some View {
-        Section("Notatki (\(notes.count))") {
-            Button("Nowa notatka", systemImage: "square.and.pencil") { editing = Vault.Note() }
+        Section("Notes (\(notes.count))") {
+            Button("New note", systemImage: "square.and.pencil") { editing = Vault.Note() }
             ForEach(notes) { note in
                 Button {
                     editing = note
@@ -24,7 +24,7 @@ struct NotesSection: View {
                 }
                 .buttonStyle(.plain)
                 .swipeActions {
-                    Button("Usuń", systemImage: "trash", role: .destructive) { removing = note }
+                    Button("Delete", systemImage: "trash", role: .destructive) { removing = note }
                 }
             }
             if !error.isEmpty { Text(error).font(.footnote).foregroundStyle(.red) }
@@ -33,16 +33,16 @@ struct NotesSection: View {
         .sheet(item: $editing, onDismiss: reload) { note in
             NoteEditor(vault: vault, initial: note)
         }
-        .alert("Usunąć notatkę z sejfu?", isPresented: Binding(
+        .alert("Delete this note from the vault?", isPresented: Binding(
             get: { removing != nil }, set: { if !$0 { removing = nil } }
         ), presenting: removing) { note in
-            Button("Usuń", role: .destructive) {
+            Button("Delete", role: .destructive) {
                 do {
                     try vault.deleteNote(note.id)
                     reload()
-                } catch { self.error = "Nie udało się usunąć notatki." }
+                } catch { self.error = String(localized: "Could not delete the note.") }
             }
-            Button("Anuluj", role: .cancel) {}
+            Button("Cancel", role: .cancel) {}
         } message: { note in Text(note.label) }
     }
 
@@ -50,7 +50,7 @@ struct NotesSection: View {
         do {
             notes = try vault.notes()
             error = ""
-        } catch { self.error = "Nie udało się odczytać notatek." }
+        } catch { self.error = String(localized: "Could not read the notes.") }
     }
 }
 
@@ -73,34 +73,34 @@ struct NoteEditor: View {
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 12) {
-                TextField("Tytuł", text: $draft.title)
+                TextField("Title", text: $draft.title)
                     .font(.title2.bold()).focused($titleFocused)
                     .submitLabel(.next).onSubmit { bodyFocused = true }
                 Divider()
                 TextEditor(text: $draft.text)
                     .focused($bodyFocused)
-                    .accessibilityLabel("Treść notatki")
+                    .accessibilityLabel(Text("Note text"))
                     .overlay(alignment: .topLeading) {
                         if draft.text.isEmpty {
-                            Text("Wpisz treść…").foregroundStyle(.secondary)
+                            Text("Start writing…").foregroundStyle(.secondary)
                                 .padding(.top, 8).padding(.leading, 5).allowsHitTesting(false)
                         }
                     }
                 if failed {
-                    Text("Nie zapisano zmian. Sprawdź wolne miejsce i spróbuj ponownie.").foregroundStyle(.red)
+                    Text("Changes were not saved. Check free space and try again.").foregroundStyle(.red)
                 } else if draft.isEmpty && !saved.isEmpty {
-                    Text("Pusta notatka nie zastąpi zapisanej treści. Aby usunąć notatkę, przesuń ją w lewo na liście.")
+                    Text("An empty note does not replace saved text. To delete a note, swipe left on it in the list.")
                 } else if !saved.isEmpty && draft == saved {
-                    Label("Zapisano w sejfie", systemImage: "lock.fill").font(.footnote).foregroundStyle(.secondary)
+                    Label("Saved in the vault", systemImage: "lock.fill").font(.footnote).foregroundStyle(.secondary)
                 }
             }
             .padding()
             .autocorrectionDisabled()
-            .navigationTitle("Notatka")
+            .navigationTitle("Note")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Gotowe") {
+                    Button("Done") {
                         save()
                         if !failed { dismiss() }
                     }

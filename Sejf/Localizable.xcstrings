@@ -1,0 +1,596 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "After verifying the file, Sejf moves the original to the trash. Keep a safe copy outside the vault. Deleting the app or turning off the iPhone passcode may cause data loss." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po sprawdzeniu pliku Sejf przeniesie oryginał do kosza. Zachowaj bezpieczną kopię poza sejfem. Usunięcie aplikacji lub wyłączenie kodu iPhone’a grozi utratą danych."
+          }
+        }
+      }
+    },
+    "An empty note does not replace saved text. To delete a note, swipe left on it in the list." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pusta notatka nie zastąpi zapisanej treści. Aby usunąć notatkę, przesuń ją w lewo na liście."
+          }
+        }
+      }
+    },
+    "Another operation is in progress. Open the file again when it finishes." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trwa inna operacja. Otwórz plik ponownie po jej zakończeniu."
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anuluj"
+          }
+        }
+      }
+    },
+    "Cancelled." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anulowano."
+          }
+        }
+      }
+    },
+    "Cancelling…" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anulowanie…"
+          }
+        }
+      }
+    },
+    "Changes were not saved. Check free space and try again." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie zapisano zmian. Sprawdź wolne miejsce i spróbuj ponownie."
+          }
+        }
+      }
+    },
+    "Checking the file…" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdzanie pliku…"
+          }
+        }
+      }
+    },
+    "Choose the original with “Move to Vault”." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz oryginał przez „Przenieś do sejfu”."
+          }
+        }
+      }
+    },
+    "Close" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamknij"
+          }
+        }
+      }
+    },
+    "Copy only" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tylko skopiuj"
+          }
+        }
+      }
+    },
+    "Copy the file to the vault?" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skopiować plik do sejfu?"
+          }
+        }
+      }
+    },
+    "Could not delete the note." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się usunąć notatki."
+          }
+        }
+      }
+    },
+    "Could not open the vault. Make sure this iPhone has a passcode." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się otworzyć sejfu. Sprawdź, czy iPhone ma ustawiony kod."
+          }
+        }
+      }
+    },
+    "Could not read the notes." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się odczytać notatek."
+          }
+        }
+      }
+    },
+    "Delete" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń"
+          }
+        }
+      }
+    },
+    "Delete this note from the vault?" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usunąć notatkę z sejfu?"
+          }
+        }
+      }
+    },
+    "Done" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gotowe"
+          }
+        }
+      }
+    },
+    "Encrypted copies (%lld)" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaszyfrowane kopie (%lld)"
+          }
+        }
+      }
+    },
+    "Encrypting…" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szyfrowanie…"
+          }
+        }
+      }
+    },
+    "Export without encryption" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eksportuj bez szyfrowania"
+          }
+        }
+      }
+    },
+    "Lock" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zablokuj"
+          }
+        }
+      }
+    },
+    "Move" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przenieś"
+          }
+        }
+      }
+    },
+    "Move the file to the vault?" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przenieść plik do sejfu?"
+          }
+        }
+      }
+    },
+    "Move to Vault" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przenieś do sejfu"
+          }
+        }
+      }
+    },
+    "New note" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowa notatka"
+          }
+        }
+      }
+    },
+    "Not enough free space. Free up space and try again." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak wolnego miejsca. Zwolnij miejsce i spróbuj ponownie."
+          }
+        }
+      }
+    },
+    "Note" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notatka"
+          }
+        }
+      }
+    },
+    "Note text" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treść notatki"
+          }
+        }
+      }
+    },
+    "Notes (%lld)" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notatki (%lld)"
+          }
+        }
+      }
+    },
+    "Open Sejf S1" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Sejf S1"
+          }
+        }
+      }
+    },
+    "Opening preview…" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwieranie podglądu…"
+          }
+        }
+      }
+    },
+    "Opens a preview inside the vault" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera podgląd w sejfie"
+          }
+        }
+      }
+    },
+    "Options for %@" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcje pliku %@"
+          }
+        }
+      }
+    },
+    "Preparing export…" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przygotowywanie eksportu…"
+          }
+        }
+      }
+    },
+    "Preview unavailable" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podgląd niedostępny"
+          }
+        }
+      }
+    },
+    "Remove" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń"
+          }
+        }
+      }
+    },
+    "Remove from vault" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń z sejfu"
+          }
+        }
+      }
+    },
+    "Remove the copy from the vault?" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usunąć kopię z sejfu?"
+          }
+        }
+      }
+    },
+    "Saved in the vault" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisano w sejfie"
+          }
+        }
+      }
+    },
+    "Saved in the vault." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisano w sejfie."
+          }
+        }
+      }
+    },
+    "Start writing…" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wpisz treść…"
+          }
+        }
+      }
+    },
+    "The copy is already in the vault. You can open it." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopia jest już w sejfie. Możesz ją otworzyć."
+          }
+        }
+      }
+    },
+    "The operation failed. Keep the original." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Operacja nie powiodła się. Zachowaj oryginał."
+          }
+        }
+      }
+    },
+    "The original stays where it is." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oryginał pozostał na miejscu."
+          }
+        }
+      }
+    },
+    "The original was moved to the trash. It may appear in Recently Deleted." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oryginał przeniesiono do kosza. Może być widoczny w Ostatnio usuniętych."
+          }
+        }
+      }
+    },
+    "The original was not moved to the trash. Check it in Files." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie przeniesiono oryginału do kosza. Sprawdź go w Plikach."
+          }
+        }
+      }
+    },
+    "The vault already has a different file with this name. Rename it in Files and try again. The original stays where it is." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W sejfie jest inny plik o tej nazwie. Zmień nazwę w Plikach i spróbuj ponownie. Oryginał pozostał na miejscu."
+          }
+        }
+      }
+    },
+    "This file is already in the vault as “%@”." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten plik już jest w sejfie jako „%@”."
+          }
+        }
+      }
+    },
+    "Title" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tytuł"
+          }
+        }
+      }
+    },
+    "Unlock" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odblokuj"
+          }
+        }
+      }
+    },
+    "Unlock the vault to add the file." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odblokuj sejf, aby dodać plik."
+          }
+        }
+      }
+    },
+    "Unlock with biometrics or the iPhone passcode.\nData stays only on this device, without backup." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dostęp przez biometrię lub kod iPhone’a.\nDane tylko na tym urządzeniu, bez kopii zapasowej."
+          }
+        }
+      }
+    },
+    "Untitled" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez tytułu"
+          }
+        }
+      }
+    },
+    "Verifying the copy…" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdzanie kopii…"
+          }
+        }
+      }
+    },
+    "iOS cannot preview this format." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS nie obsługuje podglądu tego formatu."
+          }
+        }
+      }
+    },
+    "iOS is moving the original to the trash…" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS przenosi oryginał do kosza…"
+          }
+        }
+      }
+    },
+    "“%@”\nAfter the contents are verified, the original goes to the trash, even if an identical file is already in the vault. Deleting from iCloud Drive affects all devices. The vault has no backup." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@”\nPo sprawdzeniu zawartości oryginał trafi do kosza, również gdy identyczny plik jest już w sejfie. Usunięcie z iCloud Drive obejmie wszystkie urządzenia. Sejf nie ma kopii zapasowej."
+          }
+        }
+      }
+    },
+    "“%@”\niOS provided a copy or read-only access. The original stays where it is." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@”\niOS przekazał kopię lub dostęp tylko do odczytu. Oryginał pozostanie na miejscu."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

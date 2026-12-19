@@ -12,6 +12,8 @@
 		000000000000000000000017 /* Unlock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000014 /* Unlock.swift */; };
 		000000000000000000000021 /* Notes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000020 /* Notes.swift */; };
 		000000000000000000000023 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000022 /* Assets.xcassets */; };
+		000000000000000000000027 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000026 /* Localizable.xcstrings */; };
+		000000000000000000000029 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000028 /* InfoPlist.xcstrings */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -22,6 +24,8 @@
 		000000000000000000000020 /* Notes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notes.swift; sourceTree = "<group>"; };
 		000000000000000000000022 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		000000000000000000000024 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		000000000000000000000026 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		000000000000000000000028 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -50,6 +54,8 @@
 				000000000000000000000020 /* Notes.swift */,
 				000000000000000000000022 /* Assets.xcassets */,
 				000000000000000000000024 /* Info.plist */,
+				000000000000000000000026 /* Localizable.xcstrings */,
+				000000000000000000000028 /* InfoPlist.xcstrings */,
 			);
 			path = Sejf;
 			sourceTree = "<group>";
@@ -82,9 +88,10 @@
 			};
 			buildConfigurationList = 000000000000000000000002 /* Build configuration list for PBXProject "SejfS1" */;
 			compatibilityVersion = "Xcode 14.0";
-			developmentRegion = pl;
+			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
+				en,
 				pl,
 				Base,
 			);
@@ -118,6 +125,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				000000000000000000000023 /* Assets.xcassets in Resources */,
+				000000000000000000000027 /* Localizable.xcstrings in Resources */,
+				000000000000000000000029 /* InfoPlist.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -153,12 +162,14 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Sejf/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Sejf S1";
-				INFOPLIST_KEY_NSFaceIDUsageDescription = "Face ID odblokowuje Twoje pliki w Sejfie S1.";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Face ID unlocks your files in Sejf S1.";
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				MARKETING_VERSION = 0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = pl.webglobe.SejfS1;
 				PRODUCT_NAME = SejfS1;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
@@ -172,12 +183,14 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Sejf/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Sejf S1";
-				INFOPLIST_KEY_NSFaceIDUsageDescription = "Face ID odblokowuje Twoje pliki w Sejfie S1.";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Face ID unlocks your files in Sejf S1.";
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				MARKETING_VERSION = 0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = pl.webglobe.SejfS1;
 				PRODUCT_NAME = SejfS1;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;

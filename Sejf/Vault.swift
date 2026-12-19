@@ -272,7 +272,7 @@ extension Vault {
             let name = title.trimmingCharacters(in: .whitespacesAndNewlines)
             if !name.isEmpty { return name }
             let first = text.trimmingCharacters(in: .whitespacesAndNewlines).prefix { !$0.isNewline }
-            return first.isEmpty ? "Bez tytułu" : String(first.prefix(80))
+            return first.isEmpty ? String(localized: "Untitled") : String(first.prefix(80))
         }
     }
 

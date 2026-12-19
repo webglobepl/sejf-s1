@@ -34,11 +34,11 @@ struct Home: View {
                     Image("Logo").resizable().scaledToFit().frame(width: 112, height: 112)
                         .clipShape(RoundedRectangle(cornerRadius: 25, style: .continuous))
                         .accessibilityHidden(true)
-                    Text("Sejf S1").font(.largeTitle.bold())
+                    Text(verbatim: "Sejf S1").font(.largeTitle.bold())
                     if incoming != nil {
-                        Text("Odblokuj sejf, aby dodać plik.").font(.callout)
+                        Text("Unlock the vault to add the file.").font(.callout)
                     }
-                    Button("Odblokuj") {
+                    Button("Unlock") {
                         busy = true
                         let token = session
                         Task {
@@ -49,10 +49,10 @@ struct Home: View {
                             } catch { failed = true }
                         }
                     }.buttonStyle(.borderedProminent).disabled(busy)
-                    if failed { Text("Nie udało się otworzyć sejfu. Sprawdź, czy iPhone ma ustawiony kod.") }
-                    Text("Dostęp przez biometrię lub kod iPhone’a.\nDane tylko na tym urządzeniu, bez kopii zapasowej.")
+                    if failed { Text("Could not open the vault. Make sure this iPhone has a passcode.") }
+                    Text("Unlock with biometrics or the iPhone passcode.\nData stays only on this device, without backup.")
                         .font(.footnote).foregroundStyle(.secondary)
-                    Text("Maciej Malinowski - webglobe.pl").font(.caption).foregroundStyle(.secondary)
+                    Text(verbatim: "Maciej Malinowski - webglobe.pl").font(.caption).foregroundStyle(.secondary)
                 }.padding().multilineTextAlignment(.center)
             }
         }
@@ -125,14 +125,14 @@ struct PreviewSheet: View {
             HStack {
                 Text(item.url.lastPathComponent).font(.headline).lineLimit(1).truncationMode(.middle)
                 Spacer()
-                Button("Zamknij") { dismiss() }
+                Button("Close") { dismiss() }
             }.padding()
             Divider()
             if QLPreviewController.canPreview(item.url as NSURL) {
                 FilePreview(url: item.url)
             } else {
-                ContentUnavailableView("Podgląd niedostępny", systemImage: "doc.questionmark",
-                                       description: Text("iOS nie obsługuje podglądu tego formatu."))
+                ContentUnavailableView("Preview unavailable", systemImage: "doc.questionmark",
+                                       description: Text("iOS cannot preview this format."))
             }
         }
         .opacity(phase == .active ? 1 : 0)
@@ -190,30 +190,31 @@ struct Contents: View {
                     if worker != nil {
                         if let progress {
                             if progress == 0 {
-                                ProgressView("Sprawdzanie pliku…")
+                                ProgressView("Checking the file…")
                             } else {
-                                ProgressView(progress < 0.5 ? "Szyfrowanie…" : "Sprawdzanie kopii…", value: progress)
+                                ProgressView(progress < 0.5 ? String(localized: "Encrypting…") : String(localized: "Verifying the copy…"),
+                                             value: progress)
                             }
                         } else {
-                            ProgressView(previewing ? "Otwieranie podglądu…" : "Przygotowywanie eksportu…")
+                            ProgressView(previewing ? String(localized: "Opening preview…") : String(localized: "Preparing export…"))
                         }
-                        Button(cancelling ? "Anulowanie…" : "Anuluj", role: .cancel) {
+                        Button(cancelling ? String(localized: "Cancelling…") : String(localized: "Cancel"), role: .cancel) {
                             cancelling = true
                             worker?.cancel()
                         }.disabled(cancelling)
                     } else if moving != nil {
-                        ProgressView("iOS przenosi oryginał do kosza…")
-                        Text("Kopia jest już w sejfie. Możesz ją otworzyć.").font(.footnote)
+                        ProgressView("iOS is moving the original to the trash…")
+                        Text("The copy is already in the vault. You can open it.").font(.footnote)
                     } else {
-                        Button("Przenieś do sejfu", systemImage: "lock.doc.fill") { importing = true }
+                        Button("Move to Vault", systemImage: "lock.doc.fill") { importing = true }
                             .disabled(!loaded)
                     }
                     if !message.isEmpty { Text(message).font(.callout) }
                 } footer: {
-                    Text("Po sprawdzeniu pliku Sejf przeniesie oryginał do kosza. Zachowaj bezpieczną kopię poza sejfem. Usunięcie aplikacji lub wyłączenie kodu iPhone’a grozi utratą danych.")
+                    Text("After verifying the file, Sejf moves the original to the trash. Keep a safe copy outside the vault. Deleting the app or turning off the iPhone passcode may cause data loss.")
                 }
                 NotesSection(vault: vault).disabled(worker != nil)
-                Section("Zaszyfrowane kopie (\(entries.count))") {
+                Section("Encrypted copies (\(entries.count))") {
                     ForEach(entries) { entry in
                         HStack {
                             Button {
@@ -225,38 +226,38 @@ struct Contents: View {
                                     .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
-                            .accessibilityHint("Otwiera podgląd w sejfie")
+                            .accessibilityHint(Text("Opens a preview inside the vault"))
                             Menu {
-                                Button("Eksportuj bez szyfrowania", systemImage: "square.and.arrow.up") {
+                                Button("Export without encryption", systemImage: "square.and.arrow.up") {
                                     prepareFile(entry, forPreview: false)
                                 }
-                                Button("Usuń z sejfu", systemImage: "trash", role: .destructive) { pending = entry }
+                                Button("Remove from vault", systemImage: "trash", role: .destructive) { pending = entry }
                                     .disabled(moving == entry.id)
                             } label: {
                                 Image(systemName: "ellipsis.circle").frame(width: 44, height: 44)
                             }
                             .buttonStyle(.borderless)
-                            .accessibilityLabel("Opcje pliku \(entry.name)")
+                            .accessibilityLabel(Text("Options for \(entry.name)"))
                         }
                     }
                 }.disabled(worker != nil)
             }
-            .navigationTitle("Sejf S1")
-            .toolbar { Button("Zablokuj", systemImage: "lock.fill", action: lock) }
+            .navigationTitle(Text(verbatim: "Sejf S1"))
+            .toolbar { Button("Lock", systemImage: "lock.fill", action: lock) }
             .onAppear { attempt { try reload() } }
             .onChange(of: incoming, initial: true) { _, url in
                 guard let url else { return }
                 incoming = nil
                 guard selectedSource == nil, worker == nil, moving == nil else {
                     Inbox.discard(url)
-                    message = "Trwa inna operacja. Otwórz plik ponownie po jej zakończeniu."
+                    message = String(localized: "Another operation is in progress. Open the file again when it finishes.")
                     return
                 }
                 let path = url.resolvingSymlinksInPath().path
                 let home = URL(fileURLWithPath: NSHomeDirectory()).resolvingSymlinksInPath().path
                 if path.hasPrefix(home + "/") {
                     guard Inbox.contains(url) else {
-                        message = "Wybierz oryginał przez „Przenieś do sejfu”."
+                        message = String(localized: "Choose the original with “Move to Vault”.")
                         return
                     }
                     copyOnly = true
@@ -277,16 +278,16 @@ struct Contents: View {
                 copyOnly = false
                 attempt { selectedSource = try result.get() }
             }
-            .alert(copyOnly ? "Skopiować plik do sejfu?" : "Przenieść plik do sejfu?", isPresented: Binding(
+            .alert(copyOnly ? String(localized: "Copy the file to the vault?") : String(localized: "Move the file to the vault?"), isPresented: Binding(
                 get: { selectedSource != nil }, set: { if !$0 { selectedSource = nil } }
             ), presenting: selectedSource) { url in
                 if !copyOnly {
-                    Button("Przenieś", role: .destructive) { importFile(url, move: true) }
+                    Button("Move", role: .destructive) { importFile(url, move: true) }
                 }
-                Button("Tylko skopiuj") { importFile(url, move: false) }
-                Button("Anuluj", role: .cancel) { Inbox.discard(url) }
+                Button("Copy only") { importFile(url, move: false) }
+                Button("Cancel", role: .cancel) { Inbox.discard(url) }
             } message: { url in
-                Text(copyOnly ? "„\(url.lastPathComponent)”\niOS przekazał kopię lub dostęp tylko do odczytu. Oryginał pozostanie na miejscu." : "„\(url.lastPathComponent)”\nPo sprawdzeniu zawartości oryginał trafi do kosza, również gdy identyczny plik jest już w sejfie. Usunięcie z iCloud Drive obejmie wszystkie urządzenia. Sejf nie ma kopii zapasowej.")
+                Text(copyOnly ? String(localized: "“\(url.lastPathComponent)”\niOS provided a copy or read-only access. The original stays where it is.") : String(localized: "“\(url.lastPathComponent)”\nAfter the contents are verified, the original goes to the trash, even if an identical file is already in the vault. Deleting from iCloud Drive affects all devices. The vault has no backup."))
             }
             .fileExporter(isPresented: $exporting, item: document, contentTypes: [.data],
                           defaultFilename: document?.url.lastPathComponent) { result in
@@ -295,13 +296,13 @@ struct Contents: View {
             } onCancellation: {
                 clearExport()
             }
-            .alert("Usunąć kopię z sejfu?", isPresented: Binding(
+            .alert("Remove the copy from the vault?", isPresented: Binding(
                 get: { pending != nil }, set: { if !$0 { pending = nil } }
             ), presenting: pending) { entry in
-                Button("Usuń", role: .destructive) {
+                Button("Remove", role: .destructive) {
                     attempt { try FileManager.default.removeItem(at: entry.id); try reload() }
                 }
-                Button("Anuluj", role: .cancel) {}
+                Button("Cancel", role: .cancel) {}
             } message: { entry in Text(entry.name) }
         }
     }
@@ -332,9 +333,9 @@ struct Contents: View {
                     try await job.value
                 } onCancel: { job.cancel() }
                 try reload()
-                let saved = stored.duplicate ? "Ten plik już jest w sejfie jako „\(stored.entry.name)”. " : "Zapisano w sejfie. "
+                let saved = stored.duplicate ? String(localized: "This file is already in the vault as “\(stored.entry.name)”.") : String(localized: "Saved in the vault.")
                 guard move, !Task.isCancelled else {
-                    message = saved + "Oryginał pozostał na miejscu."
+                    message = saved + " " + String(localized: "The original stays where it is.")
                     return
                 }
                 moveOriginal(url, stored: stored, saved: saved)
@@ -354,9 +355,9 @@ struct Contents: View {
             moving = nil
             switch status {
             case .moved:
-                message = saved + "Oryginał przeniesiono do kosza. Może być widoczny w Ostatnio usuniętych."
+                message = saved + " " + String(localized: "The original was moved to the trash. It may appear in Recently Deleted.")
             case .retained:
-                message = saved + "Nie przeniesiono oryginału do kosza. Sprawdź go w Plikach."
+                message = saved + " " + String(localized: "The original was not moved to the trash. Check it in Files.")
             }
         }
     }
@@ -403,13 +404,13 @@ struct Contents: View {
 
     private func report(_ error: Error) {
         if case Vault.Failure.nameConflict = error {
-            message = "W sejfie jest inny plik o tej nazwie. Zmień nazwę w Plikach i spróbuj ponownie. Oryginał pozostał na miejscu."
+            message = String(localized: "The vault already has a different file with this name. Rename it in Files and try again. The original stays where it is.")
         } else if error is CancellationError {
-            message = "Anulowano."
+            message = String(localized: "Cancelled.")
         } else if (error as? CocoaError)?.code == .fileWriteOutOfSpace {
-            message = "Brak wolnego miejsca. Zwolnij miejsce i spróbuj ponownie."
+            message = String(localized: "Not enough free space. Free up space and try again.")
         } else {
-            message = "Operacja nie powiodła się. Zachowaj oryginał."
+            message = String(localized: "The operation failed. Keep the original.")
         }
     }
 

@@ -6,7 +6,7 @@
     <array>
         <dict>
             <key>CFBundleTypeName</key>
-            <string>Do Sejfu</string>
+            <string>Any file</string>
             <key>CFBundleTypeRole</key>
             <string>Editor</string>
             <key>LSHandlerRank</key>
