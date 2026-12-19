@@ -21,7 +21,7 @@ Wgrywaj APK podpisany własnym kluczem (`~/.android-keys/sejf-s1-release.jks`) i
 
 ## Co jest gotowe
 
-- APK: najnowszy plik z [Releases](https://github.com/webglobepl/sejf-s1/releases), np. `SejfS1-1.0.2.apk`. Identyfikator `pl.webglobe.sejf`, Android 11 lub nowszy. AppGallery przyjmuje zwykły APK, AAB nie jest potrzebny.
+- APK: najnowszy plik z [Releases](https://github.com/webglobepl/sejf-s1/releases), np. `SejfS1-1.0.3.apk`. Identyfikator `pl.webglobe.sejf`, Android 11 lub nowszy. AppGallery przyjmuje zwykły APK, AAB nie jest potrzebny.
 - Grafiki w [`android/appgallery/`](android/appgallery):
   - `icon-216.png`: ikona 216 × 216,
   - `screenshots/pl/`, `screenshots/en/`: po 6 zrzutów telefonu, 1080 × 1920 (9:16), PNG poniżej 2 MB.

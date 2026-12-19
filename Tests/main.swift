@@ -92,7 +92,7 @@ precondition(unchangedCount == 1)
 let retained = Vault.finishMove(duplicate) { _ in fatalError("Changed file") }
 precondition(retained == .retained)
 let denied = Vault.finishMove(same) { _ in throw CocoaError(.fileWriteNoPermission) }
-precondition(denied == .retained && manager.fileExists(atPath: renamed.path))
+precondition(denied != .retained && denied != .moved && manager.fileExists(atPath: renamed.path))
 let bin = root.appendingPathComponent("test-bin")
 let moved = Vault.finishMove(same) { try manager.moveItem(at: $0, to: bin) }
 precondition(moved == .moved && !manager.fileExists(atPath: renamed.path))

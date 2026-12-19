@@ -111,4 +111,6 @@
     <string name="secret_failed">Nie udało się zapisać zmiany.</string>
     <string name="forgot_pin">Nie pamiętasz PIN-u?</string>
     <string name="forgot_password">Nie pamiętasz hasła?</string>
+    <string name="show_secret">Pokaż</string>
+    <string name="hide_secret">Ukryj</string>
 </resources>

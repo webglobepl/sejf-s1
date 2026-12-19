@@ -112,4 +112,6 @@
     <string name="secret_failed">Could not save the change.</string>
     <string name="forgot_pin">Forgot the PIN?</string>
     <string name="forgot_password">Forgot the password?</string>
+    <string name="show_secret">Show</string>
+    <string name="hide_secret">Hide</string>
 </resources>

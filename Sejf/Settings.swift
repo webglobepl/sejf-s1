@@ -15,21 +15,37 @@ struct SecretField: View {
     let title: LocalizedStringKey
     @Binding var text: String
     let kind: SecretKind
+    @State private var visible = false
 
     var body: some View {
-        SecureField(title, text: $text)
+        HStack {
+            Group {
+                if visible {
+                    TextField(title, text: $text)
+                        .autocorrectionDisabled()
+                } else {
+                    SecureField(title, text: $text)
+                }
+            }
             .keyboardType(kind == .pin ? .numberPad : .default)
             .textContentType(nil)
             .textInputAutocapitalization(.never)
             .privateText()
-            .onChange(of: text) { _, value in
-                if kind == .pin {
-                    let digits = String(value.filter { ("0"..."9").contains($0) }.prefix(32))
-                    if digits != value { text = digits }
-                } else if value.count > 256 {
-                    text = String(value.prefix(256))
-                }
+            Button { visible.toggle() } label: {
+                Image(systemName: visible ? "eye.slash" : "eye")
+                    .foregroundStyle(.secondary)
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel(visible ? Text("Hide") : Text("Show"))
+        }
+        .onChange(of: text) { _, value in
+            if kind == .pin {
+                let digits = String(value.filter { ("0"..."9").contains($0) }.prefix(32))
+                if digits != value { text = digits }
+            } else if value.count > 256 {
+                text = String(value.prefix(256))
+            }
+        }
     }
 }
 

@@ -401,12 +401,32 @@
         }
       }
     },
+    "Hide" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukryj"
+          }
+        }
+      }
+    },
     "iOS cannot preview this format." : {
       "localizations" : {
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "iOS nie obsługuje podglądu tego formatu."
+          }
+        }
+      }
+    },
+    "iOS did not move the original to the trash: %@" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS nie przeniósł oryginału do kosza: %@"
           }
         }
       }
@@ -767,6 +787,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ustawienia"
+          }
+        }
+      }
+    },
+    "Show" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż"
           }
         }
       }

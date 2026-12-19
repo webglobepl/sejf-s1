@@ -2,6 +2,7 @@ package pl.webglobe.sejf
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,6 +30,8 @@ import androidx.compose.material.icons.filled.LockReset
 import androidx.compose.material.icons.filled.NoEncryption
 import androidx.compose.material.icons.filled.Password
 import androidx.compose.material.icons.filled.Pin
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -52,6 +55,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
@@ -70,13 +74,14 @@ fun SecretField(
     imeAction: ImeAction = ImeAction.Done,
     onAction: () -> Unit = {},
 ) {
+    var visible by remember { mutableStateOf(false) }
     BasicTextField(
         value = value,
         onValueChange = { text -> onValueChange(if (kind == SecretKind.PIN) text.filter { it in '0'..'9' }.take(32) else text.take(256)) },
         textStyle = Ios.body.copy(color = Ios.colors.label),
         singleLine = true,
         cursorBrush = SolidColor(Ios.colors.tint),
-        visualTransformation = PasswordVisualTransformation(),
+        visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(
             keyboardType = if (kind == SecretKind.PIN) KeyboardType.NumberPassword else KeyboardType.Password,
             autoCorrectEnabled = false,
@@ -85,9 +90,21 @@ fun SecretField(
         keyboardActions = KeyboardActions(onDone = { onAction() }, onNext = { onAction() }),
         modifier = modifier.fillMaxWidth().semantics { contentDescription = placeholder },
         decorationBox = { field ->
-            Box {
-                if (value.isEmpty()) Text(placeholder, style = Ios.body, color = Ios.colors.secondary.copy(alpha = 0.6f))
-                field()
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) {
+                    if (value.isEmpty()) Text(placeholder, style = Ios.body, color = Ios.colors.secondary.copy(alpha = 0.6f))
+                    field()
+                }
+                Icon(
+                    if (visible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                    contentDescription = stringResource(if (visible) R.string.hide_secret else R.string.show_secret),
+                    tint = Ios.colors.secondary,
+                    modifier = Modifier
+                        .padding(start = 8.dp)
+                        .size(22.dp)
+                        .clip(RoundedCornerShape(11.dp))
+                        .clickable { visible = !visible },
+                )
             }
         },
     )

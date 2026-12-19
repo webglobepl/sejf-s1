@@ -155,7 +155,6 @@ struct Vault: Sendable {
         let inode: ino_t
         let size: off_t
         let modified: timespec
-        let changed: timespec
 
         init(_ url: URL) throws {
             var info = stat()
@@ -165,13 +164,11 @@ struct Vault: Sendable {
             inode = info.st_ino
             size = info.st_size
             modified = info.st_mtimespec
-            changed = info.st_ctimespec
         }
 
         static func == (lhs: Self, rhs: Self) -> Bool {
             lhs.device == rhs.device && lhs.inode == rhs.inode && lhs.size == rhs.size &&
-            lhs.modified.tv_sec == rhs.modified.tv_sec && lhs.modified.tv_nsec == rhs.modified.tv_nsec &&
-            lhs.changed.tv_sec == rhs.changed.tv_sec && lhs.changed.tv_nsec == rhs.changed.tv_nsec
+            lhs.modified.tv_sec == rhs.modified.tv_sec && lhs.modified.tv_nsec == rhs.modified.tv_nsec
         }
     }
 
@@ -241,7 +238,7 @@ struct Vault: Sendable {
                             source: source, original: original, encrypted: try Version(url))
     }
 
-    enum MoveResult: Sendable { case moved, retained }
+    enum MoveResult: Equatable, Sendable { case moved, retained, failed(String) }
 
     private enum Comparison: Error { case different }
 
@@ -269,14 +266,25 @@ struct Vault: Sendable {
             try Task.checkCancellation()
             try trash(stored.source)
             return .moved
-        } catch {
+        } catch is CancellationError {
             return .retained
+        } catch {
+            return .failed(error.localizedDescription)
         }
     }
 
     static func trashOriginal(_ stored: ImportResult) -> MoveResult {
         finishMove(stored) { url in
-            try FileManager.default.trashItem(at: url, resultingItemURL: nil)
+            var coordination: NSError?
+            var failure: Error?
+            NSFileCoordinator().coordinate(writingItemAt: url, options: .forDeleting, error: &coordination) { target in
+                do {
+                    try FileManager.default.trashItem(at: target, resultingItemURL: nil)
+                } catch {
+                    failure = error
+                }
+            }
+            if let error = coordination ?? failure { throw error }
         }
     }
 

@@ -495,6 +495,8 @@ struct Contents: View {
                 message = saved + " " + String(localized: "The original was moved to the trash. It may appear in Recently Deleted.")
             case .retained:
                 message = saved + " " + String(localized: "The original was not moved to the trash. Check it in Files.")
+            case .failed(let reason):
+                message = saved + " " + String(localized: "iOS did not move the original to the trash: \(reason)")
             }
         }
     }

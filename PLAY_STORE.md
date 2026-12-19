@@ -19,7 +19,7 @@ Jeśli wybierzesz klucz Google, przed instalacją wersji ze sklepu wyeksportuj p
 
 ## Co jest gotowe w projekcie
 
-- Identyfikator aplikacji `pl.webglobe.sejf`, wersja 1.0.2 (`versionCode` 3), Android 11 lub nowszy (`minSdk` 30), `targetSdk` 36.
+- Identyfikator aplikacji `pl.webglobe.sejf`, wersja 1.0.3 (`versionCode` 4), Android 11 lub nowszy (`minSdk` 30), `targetSdk` 36.
 - Uprawnienia: `USE_BIOMETRIC`, `HIDE_OVERLAY_WINDOWS` (ukrywanie nakładek innych aplikacji nad sejfem) oraz `USE_FINGERPRINT` i wewnętrzne uprawnienie odbiornika, które dodają biblioteki AndroidX. Wszystkie są zwykłe i nie wymagają deklaracji w Play Console. Aplikacja nie ma uprawnienia do internetu.
 - Kopia zapasowa wyłączona (`allowBackup="false"`, reguły `data_extraction_rules.xml`).
 - Interfejs po angielsku i polsku. Domyślnie tryb ciemny.
