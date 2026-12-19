@@ -275,16 +275,7 @@ struct Vault: Sendable {
 
     static func trashOriginal(_ stored: ImportResult) -> MoveResult {
         finishMove(stored) { url in
-            var coordination: NSError?
-            var failure: Error?
-            NSFileCoordinator().coordinate(writingItemAt: url, options: .forDeleting, error: &coordination) { target in
-                do {
-                    try FileManager.default.trashItem(at: target, resultingItemURL: nil)
-                } catch {
-                    failure = error
-                }
-            }
-            if let error = coordination ?? failure { throw error }
+            try FileManager.default.trashItem(at: url, resultingItemURL: nil)
         }
     }
 
