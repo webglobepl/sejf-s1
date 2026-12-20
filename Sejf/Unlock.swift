@@ -57,6 +57,22 @@ enum Keychain {
         UserDefaults.standard.removeObject(forKey: "secretFailedAt")
     }
 
+    static func erase() throws {
+        try reset()
+        let manager = FileManager.default
+        Inbox.clear()
+        var folders = [manager.temporaryDirectory]
+        folders += manager.urls(for: .cachesDirectory, in: .userDomainMask)
+        for folder in folders {
+            for file in (try? manager.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [] {
+                try? manager.removeItem(at: file)
+            }
+        }
+        if let id = Bundle.main.bundleIdentifier {
+            UserDefaults.standard.removePersistentDomain(forName: id)
+        }
+    }
+
     static func protect(_ vault: Vault, kind: SecretKind?, secret: String?) async throws -> SecretBox? {
         let box: SecretBox?
         if let kind, let secret {

@@ -49,6 +49,75 @@ struct SecretField: View {
     }
 }
 
+enum AppIconChoice: String, CaseIterable, Identifiable {
+    case original, calculator, notes, weather, clock
+
+    var id: String { rawValue }
+
+    var iconName: String? {
+        switch self {
+        case .original: return nil
+        case .calculator: return "AppIconCalculator"
+        case .notes: return "AppIconNotes"
+        case .weather: return "AppIconWeather"
+        case .clock: return "AppIconClock"
+        }
+    }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .original: return "Sejf S1 (original)"
+        case .calculator: return "Calculator"
+        case .notes: return "Notes"
+        case .weather: return "Weather"
+        case .clock: return "Clock"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .original: return "lock.fill"
+        case .calculator: return "plus.forwardslash.minus"
+        case .notes: return "note.text"
+        case .weather: return "cloud.sun.fill"
+        case .clock: return "clock.fill"
+        }
+    }
+
+    var color: Color {
+        switch self {
+        case .original: return Color(red: 0x01 / 255, green: 0x10 / 255, blue: 0x3D / 255)
+        case .calculator: return Color(red: 0x3C / 255, green: 0x40 / 255, blue: 0x43 / 255)
+        case .notes: return Color(red: 0xF6 / 255, green: 0xC4 / 255, blue: 0x45 / 255)
+        case .weather: return Color(red: 0x4A / 255, green: 0x90 / 255, blue: 0xE2 / 255)
+        case .clock: return Color(red: 0x20 / 255, green: 0x21 / 255, blue: 0x24 / 255)
+        }
+    }
+
+    @MainActor static var current: AppIconChoice {
+        allCases.first { $0.iconName == UIApplication.shared.alternateIconName } ?? .original
+    }
+}
+
+enum AppLanguage {
+    static let tags = ["", "pl", "en"]
+
+    static var current: String {
+        guard let id = Bundle.main.bundleIdentifier,
+              let chosen = UserDefaults.standard.persistentDomain(forName: id)?["AppleLanguages"] as? [String],
+              let first = chosen.first else { return "" }
+        return String(first.prefix(2))
+    }
+
+    static func set(_ tag: String) {
+        if tag.isEmpty {
+            UserDefaults.standard.removeObject(forKey: "AppleLanguages")
+        } else {
+            UserDefaults.standard.set([tag], forKey: "AppleLanguages")
+        }
+    }
+}
+
 enum SecretThrottle {
     static func delay() -> TimeInterval {
         let defaults = UserDefaults.standard
@@ -79,6 +148,8 @@ struct SecretUnlock: View {
     @State private var checking = false
     @State private var error: String?
     @State private var resetting = false
+    @State private var erasing = false
+    @State private var erased = false
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -100,6 +171,9 @@ struct SecretUnlock: View {
                     .foregroundStyle(.secondary)
                 Button("Create a new vault") { resetting = true }
                     .font(.footnote.weight(.semibold))
+                Button("Erase Sejf without a trace", role: .destructive) { erasing = true }
+                    .font(.footnote.weight(.semibold))
+                    .padding(.top, 8)
             }
             .padding(.top, 20)
         }
@@ -116,6 +190,27 @@ struct SecretUnlock: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("All encrypted files and notes in this vault will be deleted. Without the old key they cannot be recovered.")
+        }
+        .alert("Erase Sejf without a trace?", isPresented: $erasing) {
+            Button("Erase everything", role: .destructive) {
+                do {
+                    try Keychain.erase()
+                    if UIApplication.shared.alternateIconName != nil {
+                        UIApplication.shared.setAlternateIconName(nil)
+                    }
+                    erased = true
+                } catch {
+                    self.error = String(localized: "Could not delete the old vault.")
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("All files, notes, keys and settings will be permanently deleted. This cannot be undone.")
+        }
+        .alert("Sejf is erased", isPresented: $erased) {
+            Button("OK", action: cancel)
+        } message: {
+            Text("To remove the app as well, touch and hold the Sejf icon on the Home Screen and tap Remove App.")
         }
     }
 
@@ -155,6 +250,8 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var message: String?
     @State private var kind = Keychain.secretKind
+    @State private var icon = AppIconChoice.current
+    @State private var language = AppLanguage.current
 
     var body: some View {
         NavigationStack {
@@ -187,6 +284,56 @@ struct SettingsView: View {
                     Text("Vault PIN or password")
                 } footer: {
                     Text("The vault opens only after you unlock the iPhone and enter this code. If you forget it, the contents of the vault cannot be recovered.")
+                }
+                Section {
+                    ForEach(AppLanguage.tags, id: \.self) { tag in
+                        Button {
+                            guard tag != language else { return }
+                            AppLanguage.set(tag)
+                            language = tag
+                            message = String(localized: "The new language will be used after Sejf restarts. Close it in the app switcher and open it again.")
+                        } label: {
+                            HStack {
+                                Label {
+                                    if tag.isEmpty { Text("System language") } else { Text(verbatim: tag == "pl" ? "Polski" : "English") }
+                                } icon: {
+                                    Image(systemName: "globe").opacity(tag.isEmpty ? 1 : 0)
+                                }
+                                .foregroundStyle(.primary)
+                                Spacer()
+                                if tag == language { Image(systemName: "checkmark").foregroundStyle(.tint) }
+                            }
+                        }
+                    }
+                } header: {
+                    Text("Language")
+                }
+                Section {
+                    ForEach(AppIconChoice.allCases) { choice in
+                        Button {
+                            guard choice != icon else { return }
+                            UIApplication.shared.setAlternateIconName(choice.iconName) { failure in
+                                Task { @MainActor in
+                                    if failure == nil { icon = choice } else { message = String(localized: "Could not change the icon.") }
+                                }
+                            }
+                        } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: choice.symbol)
+                                    .font(.system(size: 15, weight: .semibold))
+                                    .foregroundStyle(.white)
+                                    .frame(width: 30, height: 30)
+                                    .background(choice.color, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                                Text(choice.title).foregroundStyle(.primary)
+                                Spacer()
+                                if choice == icon { Image(systemName: "checkmark").foregroundStyle(.tint) }
+                            }
+                        }
+                    }
+                } header: {
+                    Text("App icon")
+                } footer: {
+                    Text("Sejf can appear on the Home Screen with a different icon. iOS confirms the change with a short message. The name under the icon and in iPhone Settings stays Sejf S1.")
                 }
                 if let message {
                     Section { Text(message) }

@@ -46,6 +46,8 @@ Publishing as an unlisted App Store app (in Polish): [APP_STORE.md](APP_STORE.md
 - **Notes:** “New note”. Changes are saved automatically. Swipe left on a note to delete it.
 - **Lock:** tap “Lock” or send the app to the background.
 - **Vault PIN or password (optional):** Settings (gear icon) → “Set PIN” (at least 6 digits) or “Set password” (at least 8 characters). The vault then opens only after Face ID or the iPhone passcode and this code. A forgotten code means losing the vault contents.
+- **Disguised icon:** Settings → “App icon” → Calculator, Notes, Weather or Clock. Only the icon changes; the name under it stays “Sejf S1”.
+- **Erase without a trace:** on the PIN or password screen, “Erase Sejf without a trace” deletes files, notes, the keychain key and settings. Remove the app itself from the Home Screen afterwards.
 
 ## What happens to the original
 
@@ -70,7 +72,7 @@ Publishing as an unlisted App Store app (in Polish): [APP_STORE.md](APP_STORE.md
 
 ## Languages
 
-Source strings in the code are in English. The Polish translation is in `Sejf/Localizable.xcstrings`, and the Face ID description is in `Sejf/InfoPlist.xcstrings`. The app follows the iPhone language settings.
+Source strings in the code are in English. The Polish translation is in `Sejf/Localizable.xcstrings`, and the Face ID description is in `Sejf/InfoPlist.xcstrings`. The app follows the iPhone language settings. Since version 1.1.0 you can change it in Sejf Settings (system, Polish or English). The new language applies after the app restarts.
 
 ## Tests on macOS
 

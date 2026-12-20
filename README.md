@@ -46,6 +46,8 @@ Publikacja w App Store jako aplikacja niepubliczna: [APP_STORE.md](APP_STORE.md)
 - **Notatki:** „Nowa notatka”. Zmiany zapisują się automatycznie. Aby usunąć notatkę, przesuń ją w lewo.
 - **Blokada:** „Zablokuj” albo przejście aplikacji w tło.
 - **PIN lub hasło sejfu (opcjonalne):** Ustawienia (ikona koła zębatego) → „Ustaw PIN” (co najmniej 6 cyfr) albo „Ustaw hasło” (co najmniej 8 znaków). Sejf otworzy się dopiero po Face ID lub kodzie iPhone’a i podaniu tego kodu. Zapomniany kod oznacza utratę zawartości sejfu.
+- **Ikona w przebraniu:** Ustawienia → „Ikona aplikacji” → Kalkulator, Notatki, Pogoda albo Zegar. Zmienia się tylko ikona, nazwa pod nią zostaje „Sejf S1”.
+- **Usunięcie bez śladu:** na ekranie PIN-u lub hasła „Usuń Sejf bez śladu” kasuje pliki, notatki, klucz z pęku kluczy i ustawienia. Samą aplikację usuwa się potem z ekranu początkowego.
 
 ## Co dzieje się z oryginałem
 
@@ -70,7 +72,7 @@ Publikacja w App Store jako aplikacja niepubliczna: [APP_STORE.md](APP_STORE.md)
 
 ## Języki
 
-Teksty bazowe w kodzie są po angielsku. Tłumaczenie polskie znajduje się w `Sejf/Localizable.xcstrings`, a opis Face ID w `Sejf/InfoPlist.xcstrings`. Aplikacja wybiera język zgodnie z ustawieniami iPhone’a.
+Teksty bazowe w kodzie są po angielsku. Tłumaczenie polskie znajduje się w `Sejf/Localizable.xcstrings`, a opis Face ID w `Sejf/InfoPlist.xcstrings`. Aplikacja wybiera język zgodnie z ustawieniami iPhone’a. Od wersji 1.1.0 można go zmienić w Ustawieniach Sejfu (systemowy, polski lub angielski). Nowy język działa po ponownym uruchomieniu aplikacji.
 
 ## Testy na macOS
 
