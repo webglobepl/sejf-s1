@@ -40,7 +40,8 @@ Publikacja w App Store jako aplikacja niepubliczna: [APP_STORE.md](APP_STORE.md)
 
 ## Jak używać
 
-- **Dodanie pliku:** „Przenieś do sejfu” → wybierz plik → „Przenieś” albo „Tylko skopiuj”.
+- **Dodanie pliku:** „Przenieś do sejfu” → „Plik” → wybierz plik → „Przenieś” albo „Tylko skopiuj”.
+- **Zdjęcie lub wideo z galerii:** „Przenieś do sejfu” → „Zdjęcie lub wideo”. Przy „Przenieś” iOS po zaszyfrowaniu poprosi o zgodę na usunięcie oryginału, który trafi do „Ostatnio usuniętych”.
 - **Z aplikacji Pliki lub innej aplikacji:** „Udostępnij” lub „Otwórz w” → „Sejf S1” → odblokuj i potwierdź.
 - **Podgląd i eksport:** stuknij nazwę pliku, aby otworzyć podgląd. Menu „…” pozwala wyeksportować lub usunąć plik.
 - **Notatki:** „Nowa notatka”. Zmiany zapisują się automatycznie. Aby usunąć notatkę, przesuń ją w lewo.

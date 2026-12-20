@@ -27,6 +27,16 @@
           }
         }
       }
+    },
+    "NSPhotoLibraryUsageDescription" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sejf S1 usuwa zdjęcie z biblioteki tylko po przeniesieniu go do sejfu i Twoim potwierdzeniu."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -241,6 +241,16 @@
         }
       }
     },
+    "Could not load the photo." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się wczytać zdjęcia."
+          }
+        }
+      }
+    },
     "Could not open the vault. Make sure this iPhone has a passcode." : {
       "localizations" : {
         "pl" : {
@@ -461,6 +471,16 @@
         }
       }
     },
+    "File" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plik"
+          }
+        }
+      }
+    },
     "Forgot the password?" : {
       "localizations" : {
         "pl" : {
@@ -531,6 +551,16 @@
         }
       }
     },
+    "Loading from Photos…" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wczytywanie ze Zdjęć…"
+          }
+        }
+      }
+    },
     "Lock" : {
       "localizations" : {
         "pl" : {
@@ -557,6 +587,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Przenieść plik do sejfu?"
+          }
+        }
+      }
+    },
+    "Move the photo to the vault?" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przenieść zdjęcie do sejfu?"
           }
         }
       }
@@ -741,6 +781,16 @@
         }
       }
     },
+    "Photo or video" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdjęcie lub wideo"
+          }
+        }
+      }
+    },
     "PIN" : {
       "localizations" : {
         "pl" : {
@@ -881,6 +931,26 @@
         }
       }
     },
+    "Sejf has no access to delete photos. Delete the original in Photos." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sejf nie ma dostępu do usuwania zdjęć. Usuń oryginał w aplikacji Zdjęcia."
+          }
+        }
+      }
+    },
+    "Sejf has no access to this photo. Delete the original in Photos." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sejf nie ma dostępu do tego zdjęcia. Usuń oryginał w aplikacji Zdjęcia."
+          }
+        }
+      }
+    },
     "Sejf is erased" : {
       "localizations" : {
         "pl" : {
@@ -997,6 +1067,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Operacja nie powiodła się. Zachowaj oryginał."
+          }
+        }
+      }
+    },
+    "The original is in Recently Deleted in Photos." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oryginał jest w „Ostatnio usuniętych” w aplikacji Zdjęcia."
+          }
+        }
+      }
+    },
+    "The original stays in Photos." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oryginał zostaje w aplikacji Zdjęcia."
           }
         }
       }
@@ -1221,6 +1311,16 @@
         }
       }
     },
+    "What do you want to add?" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co chcesz dodać?"
+          }
+        }
+      }
+    },
     "Wrong password." : {
       "localizations" : {
         "pl" : {
@@ -1237,6 +1337,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nieprawidłowy PIN."
+          }
+        }
+      }
+    },
+    "“%@”\nAfter the contents are verified, iOS asks you to delete the photo from your library. It stays in Recently Deleted for 30 days and is removed from iCloud Photos on all devices. The vault has no backup." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@”\nPo sprawdzeniu zawartości iOS poprosi o usunięcie zdjęcia z biblioteki. Przez 30 dni zostanie w „Ostatnio usuniętych” i zniknie ze Zdjęć iCloud na wszystkich urządzeniach. Sejf nie ma kopii zapasowej."
           }
         }
       }

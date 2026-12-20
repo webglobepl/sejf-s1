@@ -40,7 +40,8 @@ Publishing as an unlisted App Store app (in Polish): [APP_STORE.md](APP_STORE.md
 
 ## How to use
 
-- **Add a file:** “Move to Vault” → choose a file → “Move” or “Copy only”.
+- **Add a file:** “Move to Vault” → “File” → choose a file → “Move” or “Copy only”.
+- **Photo or video from the library:** “Move to Vault” → “Photo or video”. With “Move”, iOS asks for permission to delete the original after encryption; it goes to Recently Deleted.
 - **From Files or another app:** “Share” or “Open in” → “Sejf S1” → unlock and confirm.
 - **Preview and export:** tap a file name to preview it. The “…” menu exports or removes the file.
 - **Notes:** “New note”. Changes are saved automatically. Swipe left on a note to delete it.

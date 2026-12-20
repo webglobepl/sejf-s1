@@ -1,3 +1,5 @@
+import Photos
+import PhotosUI
 import QuickLook
 import SwiftUI
 import UniformTypeIdentifiers
@@ -140,6 +142,21 @@ struct Home: View {
     }
 }
 
+struct PickedMedia: Transferable {
+    let url: URL
+
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(importedContentType: .item) { received in
+            let folder = URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("tmp/Inbox")
+                .appendingPathComponent(UUID().uuidString)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            let target = folder.appendingPathComponent(received.file.lastPathComponent)
+            try FileManager.default.copyItem(at: received.file, to: target)
+            return PickedMedia(url: target)
+        }
+    }
+}
+
 struct Export: Transferable, Identifiable {
     var id: URL { url }
     let url: URL
@@ -263,6 +280,11 @@ struct Contents: View {
     @State private var progress: Double?
     @State private var moving: URL?
     @State private var cancelling = false
+    @State private var choosingSource = false
+    @State private var pickingPhoto = false
+    @State private var photoItem: PhotosPickerItem?
+    @State private var photoAsset: String?
+    @State private var fetchingPhoto = false
 
     var body: some View {
         NavigationStack {
@@ -283,11 +305,13 @@ struct Contents: View {
                             cancelling = true
                             worker?.cancel()
                         }.disabled(cancelling)
+                    } else if fetchingPhoto {
+                        ProgressView("Loading from Photos…")
                     } else if moving != nil {
                         ProgressView("iOS is moving the original to the trash…")
                         Text("The copy is already in the vault. You can open it.").font(.footnote)
                     } else {
-                        Button("Move to Vault", systemImage: "lock.doc.fill") { importing = true }
+                        Button("Move to Vault", systemImage: "lock.doc.fill") { choosingSource = true }
                             .disabled(!loaded)
                     }
                     if !message.isEmpty { Text(message).font(.callout) }
@@ -334,6 +358,7 @@ struct Contents: View {
             .onChange(of: incoming, initial: true) { _, url in
                 guard let url else { return }
                 incoming = nil
+                photoAsset = nil
                 guard selectedSource == nil, worker == nil, moving == nil else {
                     Inbox.discard(url)
                     message = String(localized: "Another operation is in progress. Open the file again when it finishes.")
@@ -362,18 +387,19 @@ struct Contents: View {
             .sheet(item: $preview) { item in PreviewSheet(item: item) }
             .fileImporter(isPresented: $importing, allowedContentTypes: [.data]) { result in
                 copyOnly = false
+                photoAsset = nil
                 attempt { selectedSource = try result.get() }
             }
-            .alert(copyOnly ? String(localized: "Copy the file to the vault?") : String(localized: "Move the file to the vault?"), isPresented: Binding(
+            .alert(copyOnly ? String(localized: "Copy the file to the vault?") : photoAsset != nil ? String(localized: "Move the photo to the vault?") : String(localized: "Move the file to the vault?"), isPresented: Binding(
                 get: { selectedSource != nil }, set: { if !$0 { selectedSource = nil } }
             ), presenting: selectedSource) { url in
                 if !copyOnly {
                     Button("Move", role: .destructive) { importFile(url, move: true) }
                 }
                 Button("Copy only") { importFile(url, move: false) }
-                Button("Cancel", role: .cancel) { Inbox.discard(url) }
+                Button("Cancel", role: .cancel) { Inbox.discard(url); photoAsset = nil }
             } message: { url in
-                Text(copyOnly ? String(localized: "“\(url.lastPathComponent)”\niOS provided a copy or read-only access. The original stays where it is.") : String(localized: "“\(url.lastPathComponent)”\nAfter the contents are verified, the original goes to the trash, even if an identical file is already in the vault. Deleting from iCloud Drive affects all devices. The vault has no backup."))
+                Text(photoAsset != nil ? String(localized: "“\(url.lastPathComponent)”\nAfter the contents are verified, iOS asks you to delete the photo from your library. It stays in Recently Deleted for 30 days and is removed from iCloud Photos on all devices. The vault has no backup.") : copyOnly ? String(localized: "“\(url.lastPathComponent)”\niOS provided a copy or read-only access. The original stays where it is.") : String(localized: "“\(url.lastPathComponent)”\nAfter the contents are verified, the original goes to the trash, even if an identical file is already in the vault. Deleting from iCloud Drive affects all devices. The vault has no backup."))
             }
             .fileExporter(isPresented: $exporting, item: document, contentTypes: [.data],
                           defaultFilename: document?.url.lastPathComponent) { result in
@@ -424,6 +450,20 @@ struct Contents: View {
     fileprivate func extras<V: View>(_ content: V) -> some View {
         content
             .sheet(isPresented: $settings) { SettingsView(vault: vault, secret: $secret) }
+            .confirmationDialog("Move to Vault", isPresented: $choosingSource, titleVisibility: .visible) {
+                Button("File") { importing = true }
+                Button("Photo or video") { pickingPhoto = true }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("What do you want to add?")
+            }
+            .photosPicker(isPresented: $pickingPhoto, selection: $photoItem, matching: .any(of: [.images, .videos]),
+                          preferredItemEncoding: .current, photoLibrary: .shared())
+            .onChange(of: photoItem) { _, item in
+                guard let item else { return }
+                photoItem = nil
+                loadPhoto(item)
+            }
             .onChange(of: phase) { _, value in
                 guard value != .active else { return }
                 if let url = selectedSource { Inbox.discard(url) }
@@ -444,8 +484,54 @@ struct Contents: View {
             }
     }
 
+    private func loadPhoto(_ item: PhotosPickerItem) {
+        message = ""
+        fetchingPhoto = true
+        Task {
+            defer { fetchingPhoto = false }
+            do {
+                guard let picked = try await item.loadTransferable(type: PickedMedia.self) else {
+                    message = String(localized: "Could not load the photo.")
+                    return
+                }
+                guard phase == .active else {
+                    Inbox.discard(picked.url)
+                    return
+                }
+                photoAsset = item.itemIdentifier
+                copyOnly = item.itemIdentifier == nil
+                selectedSource = picked.url
+            } catch {
+                message = String(localized: "Could not load the photo.")
+            }
+        }
+    }
+
+    private func deletePhoto(_ identifier: String, saved: String) {
+        Task {
+            let access = await PHPhotoLibrary.requestAuthorization(for: .readWrite)
+            guard access == .authorized || access == .limited else {
+                message = saved + " " + String(localized: "Sejf has no access to delete photos. Delete the original in Photos.")
+                return
+            }
+            let assets = PHAsset.fetchAssets(withLocalIdentifiers: [identifier], options: nil)
+            guard assets.count > 0 else {
+                message = saved + " " + String(localized: "Sejf has no access to this photo. Delete the original in Photos.")
+                return
+            }
+            do {
+                try await PHPhotoLibrary.shared().performChanges { PHAssetChangeRequest.deleteAssets(assets) }
+                message = saved + " " + String(localized: "The original is in Recently Deleted in Photos.")
+            } catch {
+                message = saved + " " + String(localized: "The original stays in Photos.")
+            }
+        }
+    }
+
     private func importFile(_ url: URL, move: Bool) {
         message = ""
+        let asset = photoAsset
+        photoAsset = nil
         progress = 0
         cancelling = false
         let vault = vault
@@ -475,7 +561,11 @@ struct Contents: View {
                     message = saved + " " + String(localized: "The original stays where it is.")
                     return
                 }
-                moveOriginal(url, stored: stored, saved: saved)
+                if let asset {
+                    deletePhoto(asset, saved: saved)
+                } else {
+                    moveOriginal(url, stored: stored, saved: saved)
+                }
             } catch { report(error) }
         }
     }
