@@ -1,5 +1,6 @@
 package pl.webglobe.sejf
 
+import android.app.Activity
 import android.app.Application
 import android.content.BroadcastReceiver
 import android.content.ClipDescription
@@ -142,6 +143,8 @@ class SejfModel(application: Application) : AndroidViewModel(application) {
     var keyLost by mutableStateOf(false)
         private set
     var resetting by mutableStateOf(false)
+
+    var erasing by mutableStateOf(false)
     var secretKind by mutableStateOf(Storage.secretKind(application))
         private set
     var needsSecret by mutableStateOf<SecretKind?>(null)
@@ -412,6 +415,22 @@ class SejfModel(application: Application) : AndroidViewModel(application) {
             } catch (error: Exception) {
                 unlockError = R.string.reset_failed
             }
+        }
+    }
+
+    fun eraseApp(activity: Activity) {
+        erasing = false
+        if (vault != null || unlocking) return
+        cancelSecret()
+        HiddenApps.wipeProfile(activity)
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { Storage.erase(app) }
+            AppLanguage.forget(app)
+            activity.startActivity(
+                Intent(Intent.ACTION_DELETE, Uri.parse("package:" + app.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+            activity.finishAndRemoveTask()
+            Runtime.getRuntime().exit(0)
         }
     }
 

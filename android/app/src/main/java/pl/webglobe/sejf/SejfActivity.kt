@@ -1,6 +1,7 @@
 package pl.webglobe.sejf
 
 import android.app.Application
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -20,18 +21,23 @@ import androidx.lifecycle.ProcessLifecycleOwner
 class SejfApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        AppLanguage.apply(this)
         Storage.exports(this).deleteRecursively()
         Vault.discardInterruptedImports(Storage.folder(this))
         Vault.discardInterruptedImports(noBackupFilesDir)
     }
 }
 
-class MainActivity : FragmentActivity() {
+class SejfActivity : FragmentActivity() {
     private val model: SejfModel by viewModels()
 
     private val observer = object : DefaultLifecycleObserver {
         override fun onStart(owner: LifecycleOwner) = model.onForeground()
         override fun onStop(owner: LifecycleOwner) = model.onBackground()
+    }
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguage.wrap(newBase))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

@@ -32,14 +32,17 @@ cd android
 ./gradlew installDebug
 ```
 
-Plik APK znajdziesz w `app/build/outputs/apk/debug/`. Wersję do publikacji zbudujesz poleceniem `./gradlew assembleRelease`. Wymaga ona własnego klucza podpisu. Instrukcja publikacji w Google Play i gotowe teksty do sklepu: [`PLAY_STORE.md`](../PLAY_STORE.md). Huawei AppGallery: [`HUAWEI_APPGALLERY.md`](../HUAWEI_APPGALLERY.md).
+Plik APK znajdziesz w `app/build/outputs/apk/debug/`. Wersję do publikacji zbudujesz poleceniem `./gradlew assembleRelease`. Wymaga ona klucza podpisu wskazanego w `android/keystore.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`; plik nie trafia do repozytorium). Instrukcja publikacji w Google Play i gotowe teksty do sklepu: [`PLAY_STORE.md`](../PLAY_STORE.md). Huawei AppGallery: [`HUAWEI_APPGALLERY.md`](../HUAWEI_APPGALLERY.md).
 
 ## Jak działa
 
 - Format plików jest taki sam jak w iOS: AES-GCM, nazwy i treść są szyfrowane, duże pliki są dzielone na bloki po 1 MiB. Notatki też mają ten sam format.
 - Klucz sejfu (256 bitów) jest zaszyfrowany kluczem z Android Keystore. Ten klucz wymaga biometrii klasy Strong albo blokady ekranu przy każdym odblokowaniu. Dane leżą w `noBackupFilesDir`, a kopia zapasowa jest wyłączona. Zapis pliku, notatki i klucza kończy się synchronizacją pliku i katalogu na dysku, więc nagłe wyłączenie telefonu nie zostawi przeniesionego pliku bez kopii.
-- **PIN lub hasło sejfu (opcjonalne):** w Ustawieniach można dodać własny PIN (co najmniej 6 cyfr) albo hasło (co najmniej 8 znaków). Klucz sejfu jest wtedy dodatkowo zaszyfrowany kluczem wyprowadzonym z kodu (PBKDF2-HMAC-SHA256, 600 000 iteracji), więc samo odblokowanie telefonu nie wystarczy. Po 5 błędnych próbach kolejne są wstrzymywane na coraz dłużej. Zapomniany kod oznacza utratę zawartości sejfu.
-- **Przenieś do sejfu:** systemowy wybór pliku → „Przenieś” albo „Tylko skopiuj”. Przy „Przenieś” Sejf najpierw zapisuje i sprawdza zaszyfrowaną kopię. Dopiero potem usuwa oryginał, jeśli od sprawdzenia nie zmienił się ani oryginał, ani kopia. Android zwykle nie ma kosza na pliki.
+- **PIN lub hasło sejfu (opcjonalne):** w Ustawieniach można dodać własny PIN (co najmniej 6 cyfr) albo hasło (co najmniej 8 znaków). Klucz sejfu jest wtedy dodatkowo zaszyfrowany kluczem wyprowadzonym z kodu (PBKDF2-HMAC-SHA256, 600 000 iteracji), więc samo odblokowanie telefonu nie wystarczy. Po 5 błędnych próbach kolejne są wstrzymywane na coraz dłużej. Zapomniany kod oznacza utratę zawartości sejfu. Na ekranie kodu jest wtedy „Usuń Sejf i aplikację”: kasuje zawartość, klucze z Keystore, ustawienia i profil z ukrytymi aplikacjami, a potem otwiera systemowe okno odinstalowania.
+- **Przenieś do sejfu:** do wyboru „Plik” (systemowy wybór pliku), „Galeria” (systemowy wybór zdjęć) i „Aplikacja (ukryj ją)”. Dla pliku i zdjęcia: „Przenieś” albo „Tylko skopiuj”. Przy „Przenieś” Sejf najpierw zapisuje i sprawdza zaszyfrowaną kopię. Dopiero potem usuwa oryginał, jeśli od sprawdzenia nie zmienił się ani oryginał, ani kopia. Android zwykle nie ma kosza na pliki.
+- **Ukrywanie aplikacji:** „Aplikacja (ukryj ją)” pokazuje aplikacje z ekranu głównego. Za pierwszym razem Sejf tworzy profil służbowy „Sejf” i zostaje jego właścicielem (`DevicePolicyManager`). Wybrana aplikacja jest instalowana w tym profilu i ukrywana (`setApplicationHidden`). Sejf proponuje odinstalowanie widocznej kopii albo, dla aplikacji systemowych, jej wyłączenie. Ukryte aplikacje są w sekcji „Ukryte aplikacje”: dotknięcie otwiera aplikację, przy następnym odblokowaniu Sejfu znowu się chowa. „Przywróć” wyjmuje ją z ukrycia.
+- **Ikona w przebraniu:** w Ustawieniach Sejf może udawać Kalkulator, Notatki, Pogodę albo Zegar (osobne `activity-alias` z własną ikoną i nazwą). W przebraniu Sejf nie pojawia się w menu Udostępnij.
+- **Język:** w Ustawieniach systemowy, polski albo angielski. Na Androidzie 13+ wybór jest zapisany jako język aplikacji w systemie.
 - **Udostępnij / Otwórz w:** Sejf S1 pojawia się na liście aplikacji. Udostępniony plik można tylko skopiować, a oryginał zostaje na miejscu.
 - **Podgląd** obrazów, plików PDF i tekstu (do 256 MB) działa wewnątrz aplikacji. Odszyfrowana treść jest tylko w pamięci (`memfd`) i nie trafia na dysk. Eksport zapisuje odszyfrowany plik bezpośrednio we wskazanym miejscu.
 - Sejf blokuje się, gdy aplikacja przechodzi w tło, po wyłączeniu ekranu i po 5 minutach bezczynności. Gdy otwarty jest systemowy wybór pliku, blokuje się po 3 minutach w tle.
@@ -52,6 +55,7 @@ Plik APK znajdziesz w `app/build/outputs/apk/debug/`. Wersję do publikacji zbud
 
 - Usunięcie blokady ekranu, odinstalowanie aplikacji albo wyczyszczenie jej danych oznacza utratę dostępu do sejfu. Nie ma odzyskiwania klucza.
 - Klucz jest przypisany do urządzenia, więc plików z iPhone’a nie da się otworzyć na Androidzie bez przeniesienia klucza.
+- Ukryte aplikacje startują w profilu od zera (trzeba się zalogować ponownie), a ich dane nie są szyfrowane przez Sejf. Gdy aplikacja jest otwarta z Sejfu, do następnego odblokowania widać ją w zakładce służbowej. Na telefonie, który ma już profil służbowy, ukrywanie nie działa.
 - Bez własnego PIN-u lub hasła sejf jest tak bezpieczny jak blokada ekranu: kto zna kod telefonu, otworzy też sejf.
 - Szyfrowanie wykrywa każdą zmianę w pliku, ale nie wykrywa podmiany całego pliku lub notatki na jej starszą wersję ani usunięcia pliku przez kogoś z dostępem do prywatnych danych aplikacji (np. na telefonie z rootem).
 

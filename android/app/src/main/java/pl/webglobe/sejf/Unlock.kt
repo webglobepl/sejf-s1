@@ -63,6 +63,17 @@ object Storage {
         Vault.syncFolder(context.noBackupFilesDir)
     }
 
+    fun erase(context: Context) {
+        reset(context)
+        runCatching { keyStore().let { store -> store.aliases().toList().forEach { store.deleteEntry(it) } } }
+        listOf(context.noBackupFilesDir, context.filesDir, context.cacheDir, context.codeCacheDir).forEach { dir ->
+            dir.listFiles()?.forEach { it.deleteRecursively() }
+        }
+        File(context.applicationInfo.dataDir, "shared_prefs").listFiles()?.forEach { file ->
+            context.deleteSharedPreferences(file.nameWithoutExtension)
+        }
+    }
+
     private fun keyStore(): KeyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
 
     private fun createWrappingKey(): SecretKey {

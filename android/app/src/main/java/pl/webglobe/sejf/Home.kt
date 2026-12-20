@@ -1,5 +1,6 @@
 package pl.webglobe.sejf
 
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.compose.material.icons.filled.Settings
 import java.io.File
 import androidx.compose.material.icons.filled.Warning
@@ -141,11 +142,18 @@ private fun Screens(model: SejfModel, activity: FragmentActivity) {
 }
 
 @Composable
-fun IosTextButton(text: String, modifier: Modifier = Modifier, bold: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) {
+fun IosTextButton(
+    text: String,
+    modifier: Modifier = Modifier,
+    bold: Boolean = false,
+    enabled: Boolean = true,
+    color: Color = Ios.colors.tint,
+    onClick: () -> Unit,
+) {
     Text(
         text,
         style = if (bold) Ios.headline else Ios.body,
-        color = Ios.colors.tint.copy(alpha = if (enabled) 1f else 0.35f),
+        color = color.copy(alpha = if (enabled) 1f else 0.35f),
         modifier = modifier
             .clip(RoundedCornerShape(6.dp))
             .clickable(enabled = enabled, onClick = onClick)
@@ -241,6 +249,17 @@ private fun UnlockContent(model: SejfModel, activity: FragmentActivity) {
             onDismiss = { model.resetting = false },
         )
     }
+    if (model.erasing) {
+        IosAlert(
+            title = stringResource(R.string.erase_title),
+            message = stringResource(R.string.erase_message),
+            buttons = listOf(
+                AlertButton(stringResource(R.string.erase_confirm), AlertRole.DESTRUCTIVE) { model.eraseApp(activity) },
+                AlertButton(stringResource(R.string.cancel), AlertRole.CANCEL) { model.erasing = false },
+            ),
+            onDismiss = { model.erasing = false },
+        )
+    }
 }
 
 @Composable
@@ -248,6 +267,37 @@ private fun Contents(model: SejfModel) {
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {
         model.awaitingExternal = false
         model.picked(it)
+    }
+    val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) {
+        model.awaitingExternal = false
+        model.picked(it)
+    }
+    val hideFlow = remember { HideFlow() }
+    HideFlowDialogs(hideFlow)
+    var choosingSource by remember { mutableStateOf(false) }
+    if (choosingSource) {
+        IosAlert(
+            title = stringResource(R.string.move_to_vault),
+            message = stringResource(R.string.source_message),
+            buttons = listOf(
+                AlertButton(stringResource(R.string.source_file)) {
+                    choosingSource = false
+                    model.awaitingExternal = true
+                    pick.launch(arrayOf("*/*"))
+                },
+                AlertButton(stringResource(R.string.source_gallery)) {
+                    choosingSource = false
+                    model.awaitingExternal = true
+                    gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo))
+                },
+                AlertButton(stringResource(R.string.source_app)) {
+                    choosingSource = false
+                    hideFlow.choosing = true
+                },
+                AlertButton(stringResource(R.string.cancel), AlertRole.CANCEL) { choosingSource = false },
+            ),
+            onDismiss = { choosingSource = false },
+        )
     }
     val create = rememberLauncherForActivityResult(CreateDocumentFor()) { uri ->
         model.awaitingExternal = false
@@ -300,11 +350,9 @@ private fun Contents(model: SejfModel) {
                 color = Ios.colors.label,
                 modifier = Modifier.padding(start = 16.dp, top = 3.dp, bottom = 8.dp),
             )
-            ActionSection(model, busy) {
-                model.awaitingExternal = true
-                pick.launch(arrayOf("*/*"))
-            }
+            ActionSection(model, busy) { choosingSource = true }
             NotesSection(model, enabled = !busy)
+            HiddenAppsSection(hideFlow, enabled = !busy)
             IosSection(header = stringResource(R.string.files_header, model.entries.size)) {
                 model.entries.forEachIndexed { index, entry ->
                     if (index > 0) IosSeparator(inset = 50.dp)

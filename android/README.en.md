@@ -32,14 +32,17 @@ cd android
 ./gradlew installDebug
 ```
 
-The APK is in `app/build/outputs/apk/debug/`. Build a release version with `./gradlew assembleRelease`. It needs your own signing key. Google Play publishing steps and store texts (in Polish): [`PLAY_STORE.md`](../PLAY_STORE.md). Huawei AppGallery: [`HUAWEI_APPGALLERY.md`](../HUAWEI_APPGALLERY.md).
+The APK is in `app/build/outputs/apk/debug/`. Build a release version with `./gradlew assembleRelease`. It needs the signing key set in `android/keystore.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`; the file is not committed). Google Play publishing steps and store texts (in Polish): [`PLAY_STORE.md`](../PLAY_STORE.md). Huawei AppGallery: [`HUAWEI_APPGALLERY.md`](../HUAWEI_APPGALLERY.md).
 
 ## How it works
 
 - The file format is the same as on iOS: AES-GCM, with encrypted names and contents, and large files split into 1 MiB blocks. Notes use the same format too.
 - The 256-bit vault key is encrypted with an Android Keystore key. That key requires Class 3 (Strong) biometrics or the screen lock on every unlock. Data is stored in `noBackupFilesDir` and backup is turned off. Every file, note and key write ends by syncing the file and its folder to disk, so a sudden power loss cannot leave a moved file without a copy.
-- **Vault PIN or password (optional):** in Settings you can add your own PIN (at least 6 digits) or password (at least 8 characters). The vault key is then also encrypted with a key derived from that code (PBKDF2-HMAC-SHA256, 600,000 iterations), so unlocking the phone alone is not enough. After 5 wrong attempts, further attempts are delayed for longer and longer. A forgotten code means losing the vault contents.
-- **Move to Vault:** system file picker → “Move” or “Copy only”. With “Move”, Sejf first saves and verifies the encrypted copy. Only then does it delete the original, and only if neither the original nor the copy changed since the check. Android usually has no trash for files.
+- **Vault PIN or password (optional):** in Settings you can add your own PIN (at least 6 digits) or password (at least 8 characters). The vault key is then also encrypted with a key derived from that code (PBKDF2-HMAC-SHA256, 600,000 iterations), so unlocking the phone alone is not enough. After 5 wrong attempts, further attempts are delayed for longer and longer. A forgotten code means losing the vault contents. The code screen then offers “Erase Sejf and remove the app”: it deletes the contents, the Keystore keys, the settings and the profile with hidden apps, then opens the system uninstall dialog.
+- **Move to Vault:** choose “File” (system file picker), “Gallery” (system photo picker) or “App (hide it)”. For a file or photo: “Move” or “Copy only”. With “Move”, Sejf first saves and verifies the encrypted copy. Only then does it delete the original, and only if neither the original nor the copy changed since the check. Android usually has no trash for files.
+- **Hidden apps:** “App (hide it)” lists the apps on the home screen. The first time, Sejf creates a “Sejf” work profile and becomes its owner (`DevicePolicyManager`). The chosen app is installed in that profile and hidden (`setApplicationHidden`). Sejf offers to uninstall the visible copy or, for system apps, to disable it. Hidden apps are listed under “Hidden apps”: tapping one opens it, and it hides again the next time Sejf is unlocked. “Restore” takes it out of hiding.
+- **Disguised icon:** in Settings, Sejf can pose as Calculator, Notes, Weather or Clock (separate `activity-alias` entries with their own icon and name). While disguised, Sejf does not appear in the Share menu.
+- **Language:** in Settings, system, Polish or English. On Android 13+ the choice is stored as the app language in the system.
 - **Share / Open with:** Sejf S1 appears in the app list. A shared file can only be copied, and the original stays where it is.
 - **Preview** of images, PDF files and text (up to 256 MB) happens inside the app. The decrypted content stays in memory only (`memfd`) and never reaches the disk. Export writes the decrypted file directly to the chosen location.
 - The vault locks when the app goes to the background, when the screen turns off, and after 5 minutes of inactivity. While the system file picker is open, it locks after 3 minutes in the background.
@@ -52,6 +55,7 @@ The APK is in `app/build/outputs/apk/debug/`. Build a release version with `./gr
 
 - Removing the screen lock, uninstalling the app or clearing its data means losing access to the vault. There is no key recovery.
 - The key is bound to the device, so files from an iPhone cannot be opened on Android without moving the key.
+- Hidden apps start fresh in the profile (you need to sign in again), and their data is not encrypted by Sejf. While an app opened from Sejf is in use, it shows in the work tab until the next unlock. Hiding does not work on a phone that already has a work profile.
 - Without your own PIN or password, the vault is as secure as the screen lock: anyone who knows the phone’s code can also open the vault.
 - Encryption detects any change inside a file, but not replacing a whole file or note with an older version of it, or deleting a file, by someone with access to the app’s private data (for example on a rooted phone).
 
