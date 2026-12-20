@@ -20,7 +20,7 @@ Wersja na Androida 11 lub nowszego, napisana w Kotlinie i Jetpack Compose. Wygl�
 
 ## Pobieranie
 
-**[Pobierz SejfS1-1.0.3.apk](https://github.com/webglobepl/sejf-s1/releases/download/android-v1.0.3/SejfS1-1.0.3.apk)** (wszystkie wersje: [Releases](https://github.com/webglobepl/sejf-s1/releases)). Otwórz plik na telefonie i zezwól na instalację z tego źródła. Wymagana jest blokada ekranu.
+**[Pobierz SejfS1-1.1.0.apk](https://github.com/webglobepl/sejf-s1/releases/download/android-v1.1.0/SejfS1-1.1.0.apk)** (wszystkie wersje: [Releases](https://github.com/webglobepl/sejf-s1/releases)). Otwórz plik na telefonie i zezwól na instalację z tego źródła. Wymagana jest blokada ekranu.
 
 ## Budowanie
 
