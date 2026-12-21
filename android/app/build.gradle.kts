@@ -18,6 +18,17 @@ android {
         versionName = "1.1.0"
     }
 
+    flavorDimensions += "store"
+    productFlavors {
+        create("full") {
+            dimension = "store"
+            isDefault = true
+        }
+        create("play") {
+            dimension = "store"
+        }
+    }
+
     val keystoreFile = rootProject.file("keystore.properties")
     val signing = if (keystoreFile.exists()) {
         val props = Properties().apply { keystoreFile.inputStream().use { load(it) } }

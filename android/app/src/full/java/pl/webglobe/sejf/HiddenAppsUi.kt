@@ -1,6 +1,6 @@
 package pl.webglobe.sejf
 
-import android.app.Activity
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -27,7 +27,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -46,6 +45,13 @@ class HideFlow {
 }
 
 @Composable
+fun hideAppButton(flow: HideFlow, dismiss: () -> Unit): AlertButton? =
+    AlertButton(stringResource(R.string.source_app)) {
+        dismiss()
+        flow.choosing = true
+    }
+
+@Composable
 private fun AppIconImage(app: HiddenApps.App) {
     val bitmap = remember(app.pkg) { app.icon?.asImageBitmap() }
     if (bitmap != null) Image(bitmap, contentDescription = null, modifier = Modifier.size(30.dp).clip(RoundedCornerShape(7.dp)))
@@ -54,7 +60,7 @@ private fun AppIconImage(app: HiddenApps.App) {
 
 @Composable
 fun HideFlowDialogs(flow: HideFlow) {
-    val activity = LocalContext.current as Activity
+    val activity = LocalActivity.current!!
     val provision = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { }
     LaunchedEffect(flow.toHide) {
         val app = flow.toHide ?: return@LaunchedEffect
@@ -160,7 +166,7 @@ fun HideFlowDialogs(flow: HideFlow) {
 
 @Composable
 fun HiddenAppsSection(flow: HideFlow, enabled: Boolean) {
-    val activity = LocalContext.current as Activity
+    val activity = LocalActivity.current!!
     val apps = remember(flow.version) { HiddenApps.list(activity) }
     LaunchedEffect(Unit) {
         HiddenApps.hideAll(activity)

@@ -1,8 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="launcher_background">#01103D</color>
-    <color name="disguise_calculator_background">#3C4043</color>
-    <color name="disguise_notes_background">#F6C445</color>
-    <color name="disguise_weather_background">#4A90E2</color>
-    <color name="disguise_clock_background">#202124</color>
 </resources>

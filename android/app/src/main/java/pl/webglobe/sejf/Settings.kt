@@ -1,7 +1,6 @@
 package pl.webglobe.sejf
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -51,7 +50,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -61,8 +59,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
-import androidx.core.graphics.drawable.toBitmap
 import androidx.fragment.app.FragmentActivity
 
 private enum class SecretMode { SET, CHANGE, REMOVE }
@@ -176,35 +172,7 @@ fun SettingsScreen(model: SejfModel, activity: FragmentActivity) {
                     }
                 }
             }
-            IosSection(header = stringResource(R.string.app_icon), footer = stringResource(R.string.app_icon_footer)) {
-                val icon = remember { AppIcon.current(activity) }
-                var pending by remember { mutableStateOf<AppIcon?>(null) }
-                pending?.let { choice ->
-                    IosAlert(
-                        title = stringResource(R.string.icon_change_title, stringResource(choice.label)),
-                        message = stringResource(R.string.icon_change_message),
-                        buttons = listOf(
-                            AlertButton(stringResource(R.string.icon_change_confirm)) {
-                                pending = null
-                                AppIcon.set(activity, choice)
-                            },
-                            AlertButton(stringResource(R.string.cancel), AlertRole.CANCEL) { pending = null },
-                        ),
-                        onDismiss = { pending = null },
-                    )
-                }
-                AppIcon.entries.forEachIndexed { index, option ->
-                    if (index > 0) IosSeparator(inset = 62.dp)
-                    IosRow(onClick = { if (option != icon) pending = option }) {
-                        val bitmap = remember(option) {
-                            ContextCompat.getDrawable(activity, option.icon)!!.toBitmap(96, 96).asImageBitmap()
-                        }
-                        Image(bitmap, contentDescription = null, modifier = Modifier.size(34.dp).clip(RoundedCornerShape(8.dp)))
-                        Text(stringResource(option.label), style = Ios.body, color = Ios.colors.label, modifier = Modifier.padding(start = 12.dp).weight(1f))
-                        if (icon == option) Icon(Icons.Filled.Check, contentDescription = null, tint = Ios.colors.tint, modifier = Modifier.size(20.dp))
-                    }
-                }
-            }
+            AppIconSection(activity)
             val kind = model.secretKind
             IosSection(header = stringResource(R.string.vault_code), footer = stringResource(R.string.vault_code_footer)) {
                 IosRow {

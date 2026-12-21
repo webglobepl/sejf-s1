@@ -279,7 +279,7 @@ private fun Contents(model: SejfModel) {
         IosAlert(
             title = stringResource(R.string.move_to_vault),
             message = stringResource(R.string.source_message),
-            buttons = listOf(
+            buttons = listOfNotNull(
                 AlertButton(stringResource(R.string.source_file)) {
                     choosingSource = false
                     model.awaitingExternal = true
@@ -290,10 +290,7 @@ private fun Contents(model: SejfModel) {
                     model.awaitingExternal = true
                     gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo))
                 },
-                AlertButton(stringResource(R.string.source_app)) {
-                    choosingSource = false
-                    hideFlow.choosing = true
-                },
+                hideAppButton(hideFlow) { choosingSource = false },
                 AlertButton(stringResource(R.string.cancel), AlertRole.CANCEL) { choosingSource = false },
             ),
             onDismiss = { choosingSource = false },

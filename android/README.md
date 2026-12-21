@@ -28,11 +28,11 @@ Wymagane są JDK 17 i Android SDK (platforma 36).
 
 ```sh
 cd android
-./gradlew assembleDebug
-./gradlew installDebug
+./gradlew assembleFullDebug
+./gradlew installFullDebug
 ```
 
-Plik APK znajdziesz w `app/build/outputs/apk/debug/`. Wersję do publikacji zbudujesz poleceniem `./gradlew assembleRelease`. Wymaga ona klucza podpisu wskazanego w `android/keystore.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`; plik nie trafia do repozytorium). Instrukcja publikacji w Google Play i gotowe teksty do sklepu: [`PLAY_STORE.md`](../PLAY_STORE.md). Huawei AppGallery: [`HUAWEI_APPGALLERY.md`](../HUAWEI_APPGALLERY.md).
+Plik APK znajdziesz w `app/build/outputs/apk/full/debug/`. Wersję do publikacji zbudujesz poleceniem `./gradlew assembleFullRelease`. Wariant `play` do Google Play nie ma ukrywania aplikacji ani ikony w przebraniu. Wymaga ona klucza podpisu wskazanego w `android/keystore.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`; plik nie trafia do repozytorium). Instrukcja publikacji w Google Play i gotowe teksty do sklepu: [`PLAY_STORE.md`](../PLAY_STORE.md). Huawei AppGallery: [`HUAWEI_APPGALLERY.md`](../HUAWEI_APPGALLERY.md).
 
 ## Jak działa
 
@@ -63,7 +63,7 @@ Plik APK znajdziesz w `app/build/outputs/apk/debug/`. Wersję do publikacji zbud
 
 ```sh
 cd android
-./gradlew testDebugUnitTest
+./gradlew testFullDebugUnitTest testPlayDebugUnitTest
 ```
 
 Testy obejmują szyfrowanie i odczyt plików, uszkodzone dane, uszkodzone elementy obok poprawnych, limit rozmiaru notatek, oczyszczanie nazw, stary format bez bloków, duplikaty, konflikt nazw, anulowanie, przenoszenie, notatki, PIN i hasło sejfu oraz odczyt plików zapisanych przez wersję iOS (`app/src/test/resources/ios`).

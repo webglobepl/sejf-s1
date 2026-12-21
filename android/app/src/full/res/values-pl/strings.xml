@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_app">Aplikacja (ukryj ją)</string>
+    <string name="hide_app_title">Wybierz aplikację do ukrycia</string>
+    <string name="profile_title">Utworzyć profil Sejfu?</string>
+    <string name="profile_message">Aby ukrywać aplikacje, Sejf tworzy na telefonie osobny profil, podobny do profilu służbowego. Ukryte aplikacje są w nim i otworzysz je tylko z Sejfu. Przeniesiona aplikacja startuje od nowa, więc może trzeba będzie zalogować się ponownie. Android przeprowadzi Cię teraz przez tworzenie profilu.</string>
+    <string name="profile_confirm">Utwórz profil</string>
+    <string name="profile_unsupported_title">Ukrywanie aplikacji niedostępne</string>
+    <string name="profile_unsupported">Ten telefon nie pozwala utworzyć kolejnego profilu, na przykład dlatego, że jest już profil służbowy.</string>
+    <string name="hidden_title">„%1$s” jest w Sejfie</string>
+    <string name="hidden_message">Aplikacja jest teraz ukryta w profilu Sejfu. Usunąć widoczną kopię z ekranu głównego? Jej dane na ekranie głównym zostaną usunięte.</string>
+    <string name="hidden_message_system">Aplikacja jest teraz ukryta w profilu Sejfu. Była w telefonie od początku, więc nie da się jej odinstalować: na następnym ekranie naciśnij Wyłącz, aby zniknęła z ekranu głównego.</string>
+    <string name="hidden_uninstall">Odinstaluj oryginał</string>
+    <string name="hidden_disable">Wyłącz oryginał</string>
+    <string name="hidden_later">Później</string>
+    <string name="hidden_header">UKRYTE APLIKACJE (%1$d)</string>
+    <string name="hidden_footer">Dotknij aplikacji, aby ją otworzyć. Schowa się ponownie przy następnym otwarciu Sejfu.</string>
+    <string name="restore_short">Przywróć</string>
+    <string name="restore_title">Przywrócić „%1$s”?</string>
+    <string name="restore_message">Aplikacja przestanie być ukryta i pojawi się wśród aplikacji służbowych w profilu Sejfu.</string>
+    <string name="restore_confirm">Przywróć</string>
+    <string name="app_icon">Ikona aplikacji</string>
+    <string name="app_icon_footer">Sejf może być widoczny na ekranie głównym i na liście ostatnich aplikacji pod inną nazwą i ikoną. W przebraniu udostępnianie plików do Sejfu z innych aplikacji jest wyłączone. Pierwotna nazwa nadal widnieje na systemowej liście zainstalowanych aplikacji.</string>
+    <string name="icon_default">Sejf S1 (oryginalna)</string>
+    <string name="disguise_calculator">Kalkulator</string>
+    <string name="disguise_notes">Notatki</string>
+    <string name="disguise_weather">Pogoda</string>
+    <string name="disguise_clock">Zegar</string>
+    <string name="icon_change_title">Zmienić ikonę na „%1$s”?</string>
+    <string name="icon_change_message">Sejf zamknie się i zmieni ikonę. Otwórz go ponownie z nowej ikony. Może pojawić się po kilku sekundach.</string>
+    <string name="icon_change_confirm">Zmień</string>
+</resources>

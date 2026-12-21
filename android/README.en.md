@@ -28,11 +28,11 @@ You need JDK 17 and the Android SDK (platform 36).
 
 ```sh
 cd android
-./gradlew assembleDebug
-./gradlew installDebug
+./gradlew assembleFullDebug
+./gradlew installFullDebug
 ```
 
-The APK is in `app/build/outputs/apk/debug/`. Build a release version with `./gradlew assembleRelease`. It needs the signing key set in `android/keystore.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`; the file is not committed). Google Play publishing steps and store texts (in Polish): [`PLAY_STORE.md`](../PLAY_STORE.md). Huawei AppGallery: [`HUAWEI_APPGALLERY.md`](../HUAWEI_APPGALLERY.md).
+The APK is in `app/build/outputs/apk/full/debug/`. Build a release version with `./gradlew assembleFullRelease`. The `play` variant for Google Play has no app hiding or disguised icon. It needs the signing key set in `android/keystore.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`; the file is not committed). Google Play publishing steps and store texts (in Polish): [`PLAY_STORE.md`](../PLAY_STORE.md). Huawei AppGallery: [`HUAWEI_APPGALLERY.md`](../HUAWEI_APPGALLERY.md).
 
 ## How it works
 
@@ -63,7 +63,7 @@ The APK is in `app/build/outputs/apk/debug/`. Build a release version with `./gr
 
 ```sh
 cd android
-./gradlew testDebugUnitTest
+./gradlew testFullDebugUnitTest testPlayDebugUnitTest
 ```
 
 The tests cover file encryption and decryption, corrupted data, damaged items next to valid ones, the note size limit, file name cleanup, the older format without blocks, duplicates, name conflicts, cancellation, moving, notes, the vault PIN and password, and reading files written by the iOS version (`app/src/test/resources/ios`).

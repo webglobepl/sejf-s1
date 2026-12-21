@@ -10,6 +10,8 @@ Dlatego przy pierwszym wydaniu wybierz **własny klucz podpisu aplikacji** (krok
 
 Jeśli wybierzesz klucz Google, przed instalacją wersji ze sklepu wyeksportuj pliki (menu „…” → „Eksportuj bez szyfrowania”) i skopiuj treść notatek.
 
+**Przejście z APK z GitHuba:** wariant ze sklepu nie zna aplikacji ukrytych w profilu Sejfu. Przed przejściem trzeba je przywrócić w Sejfie. Oba warianty wydawaj zawsze z tym samym `versionCode`, a GitHub nie później niż Google Play. Inaczej sklep może zaproponować użytkownikowi APK z GitHuba aktualizację do wariantu bez tych funkcji.
+
 ## Wymagania
 
 - Konto w [Google Play Console](https://play.google.com/console): jednorazowo 25 USD i weryfikacja tożsamości.
@@ -19,8 +21,9 @@ Jeśli wybierzesz klucz Google, przed instalacją wersji ze sklepu wyeksportuj p
 
 ## Co jest gotowe w projekcie
 
-- Identyfikator aplikacji `pl.webglobe.sejf`, wersja 1.0.3 (`versionCode` 4), Android 11 lub nowszy (`minSdk` 30), `targetSdk` 36.
-- Uprawnienia: `USE_BIOMETRIC`, `HIDE_OVERLAY_WINDOWS` (ukrywanie nakładek innych aplikacji nad sejfem) oraz `USE_FINGERPRINT` i wewnętrzne uprawnienie odbiornika, które dodają biblioteki AndroidX. Wszystkie są zwykłe i nie wymagają deklaracji w Play Console. Aplikacja nie ma uprawnienia do internetu.
+- Identyfikator aplikacji `pl.webglobe.sejf`, wersja 1.1.0 (`versionCode` 5), Android 11 lub nowszy (`minSdk` 30), `targetSdk` 36.
+- Wariant `play` (`android/app/src/play`): bez ukrywania aplikacji w profilu służbowym i bez ikony w przebraniu. Pełny wariant `full` (`android/app/src/full`) jest na GitHubie. Do Google Play wgrywaj tylko `play`.
+- Uprawnienia: `USE_BIOMETRIC`, `HIDE_OVERLAY_WINDOWS` (ukrywanie nakładek innych aplikacji nad sejfem), `REQUEST_DELETE_PACKAGES` (propozycja odinstalowania samego Sejfu po „Usuń Sejf i aplikację”) oraz `USE_FINGERPRINT` i wewnętrzne uprawnienie odbiornika, które dodają biblioteki AndroidX. Wszystkie są zwykłe i nie wymagają deklaracji w Play Console. Aplikacja nie ma uprawnienia do internetu.
 - Kopia zapasowa wyłączona (`allowBackup="false"`, reguły `data_extraction_rules.xml`).
 - Interfejs po angielsku i polsku. Domyślnie tryb ciemny.
 - Grafiki w [`android/play/`](android/play):
@@ -36,14 +39,14 @@ Google Play przyjmuje pakiet `.aab`, nie APK. Klucz jest poza repozytorium: `~/.
 ```sh
 cd android
 K=~/.android-keys; P=$(cat $K/sejf-s1-release.pass)
-./gradlew bundleRelease \
+./gradlew bundlePlayRelease \
   -Pandroid.injected.signing.store.file=$K/sejf-s1-release.jks \
   -Pandroid.injected.signing.store.password="$P" \
   -Pandroid.injected.signing.key.alias=sejf-s1 \
   -Pandroid.injected.signing.key.password="$P"
 ```
 
-Wynik: `android/app/build/outputs/bundle/release/app-release.aab`.
+Wynik: `android/app/build/outputs/bundle/playRelease/app-play-release.aab`.
 
 Odcisk SHA-256 certyfikatu: `4F:49:1A:E6:8B:7C:62:A6:2D:06:14:EA:35:32:54:6D:13:2A:C2:B3:C6:C6:28:2F:E7:97:EA:16:44:FA:07:09`
 
@@ -55,7 +58,7 @@ Zrób kopię zapasową pliku `.jks` i hasła w bezpiecznym miejscu. Bez nich nie
 2. **Utwórz aplikację:** nazwa „Sejf S1”, język domyślny polski (pl-PL), typ „Aplikacja”, „Bezpłatna”. Zaakceptuj oświadczenia.
 3. Wypełnij sekcję **Zawartość aplikacji** według odpowiedzi poniżej.
 4. Wypełnij **Główną stronę aplikacji** (teksty i grafiki poniżej). Dodaj tłumaczenie angielskie (en-US).
-5. **Pierwsze wydanie:** Testy → Test wewnętrzny → Utwórz wersję. Przy podpisywaniu aplikacji wybierz zmianę klucza i opcję użycia własnego klucza z magazynu Java (Java KeyStore). Play Console poda plik `pepk.jar` i gotowe polecenie. Wpisz w nim `~/.android-keys/sejf-s1-release.jks` i alias `sejf-s1`, a wygenerowany plik ZIP prześlij w konsoli. Potem wgraj `app-release.aab`.
+5. **Pierwsze wydanie:** Testy → Test wewnętrzny → Utwórz wersję. Przy podpisywaniu aplikacji wybierz zmianę klucza i opcję użycia własnego klucza z magazynu Java (Java KeyStore). Play Console poda plik `pepk.jar` i gotowe polecenie. Wpisz w nim `~/.android-keys/sejf-s1-release.jks` i alias `sejf-s1`, a wygenerowany plik ZIP prześlij w konsoli. Potem wgraj `app-play-release.aab`.
 6. Zainstaluj wersję z testu wewnętrznego na swoim telefonie i sprawdź odblokowanie, dodanie pliku, podgląd i notatki.
 7. **Konto osobiste:** Testy → Test zamknięty. Dodaj co najmniej 12 testerów (listę adresów Gmail) i wyślij im link. Po 14 dniach złóż wniosek o dostęp do wersji produkcyjnej.
    **Konto organizacji:** przejdź od razu do kroku 8.
@@ -170,7 +173,7 @@ Sejf S1 is a local encrypted vault for files and notes. There is no account or s
 How to test:
 1. The device must have a screen lock (PIN, pattern or password).
 2. Tap "Unlock" and authenticate with biometrics or the screen lock.
-3. Tap "Move to Vault" and pick any file. Choose "Copy only" to keep the original, or "Move": after the encrypted copy is verified, the original is deleted.
+3. Tap "Move to Vault", choose File or Gallery and pick any file. Choose "Copy only" to keep the original, or "Move": after the encrypted copy is verified, the original is deleted.
 4. Tap a file to preview it (images, PDF, text). Use the "…" menu to export or remove it.
 5. Tap "New note" to create an encrypted note. Notes save automatically. Swipe left to delete.
 6. Optional: the gear icon opens Settings, where you can add a vault PIN or password. It is off by default.
@@ -187,6 +190,6 @@ Google zapowiedziało obowiązkową weryfikację tożsamości deweloperów takż
 ## Przed każdą kolejną wersją
 
 1. W `android/app/build.gradle.kts` zwiększ `versionCode` o 1 i w razie potrzeby zmień `versionName`.
-2. Uruchom testy: `cd android && ./gradlew testDebugUnitTest`.
+2. Uruchom testy: `cd android && ./gradlew testFullDebugUnitTest testPlayDebugUnitTest`.
 3. Zbuduj pakiet poleceniem z sekcji „Budowanie pakietu AAB” i wgraj go w Play Console.
-4. Jeśli publikujesz też APK na GitHubie, zbuduj `assembleRelease` tym samym kluczem i dodaj go do nowego wydania.
+4. Jeśli publikujesz też APK na GitHubie, zbuduj `assembleFullRelease` tym samym kluczem i dodaj go do nowego wydania.
