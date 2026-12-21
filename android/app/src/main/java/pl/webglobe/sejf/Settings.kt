@@ -1,5 +1,6 @@
 package pl.webglobe.sejf
 
+import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -31,6 +32,7 @@ import androidx.compose.material.icons.filled.LockReset
 import androidx.compose.material.icons.filled.NoEncryption
 import androidx.compose.material.icons.filled.Password
 import androidx.compose.material.icons.filled.Pin
+import androidx.compose.material.icons.filled.Policy
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Icon
@@ -59,7 +61,10 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
+
+private const val PRIVACY_URL = "https://github.com/webglobepl/sejf-s1/blob/main/PRIVACY.md"
 
 private enum class SecretMode { SET, CHANGE, REMOVE }
 
@@ -212,6 +217,13 @@ fun SettingsScreen(model: SejfModel, activity: FragmentActivity) {
             }
             model.settingsMessage?.let {
                 Text(it, style = Ios.footnote, color = Ios.colors.label, modifier = Modifier.padding(horizontal = 32.dp))
+            }
+            IosSection {
+                IosRow(onClick = {
+                    runCatching { activity.startActivity(Intent(Intent.ACTION_VIEW, PRIVACY_URL.toUri())) }
+                }) {
+                    IosLabel(stringResource(R.string.privacy_policy), Icons.Filled.Policy, Ios.colors.label, iconColor = Ios.colors.tint)
+                }
             }
         }
     }

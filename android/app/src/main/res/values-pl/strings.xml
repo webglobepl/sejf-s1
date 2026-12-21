@@ -87,6 +87,7 @@
     <string name="appearance">Wygląd</string>
     <string name="language">Język</string>
     <string name="language_system">Język systemu</string>
+    <string name="privacy_policy">Polityka prywatności</string>
     <string name="dark_mode">Tryb ciemny</string>
     <string name="vault_code">PIN lub hasło sejfu</string>
     <string name="vault_code_footer">Sejf otworzy się dopiero po odblokowaniu telefonu i podaniu tego kodu. Jeśli go zapomnisz, zawartości sejfu nie da się odzyskać.</string>

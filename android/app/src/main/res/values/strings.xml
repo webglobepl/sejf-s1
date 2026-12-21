@@ -88,6 +88,7 @@
     <string name="appearance">Appearance</string>
     <string name="language">Language</string>
     <string name="language_system">System language</string>
+    <string name="privacy_policy">Privacy policy</string>
     <string name="dark_mode">Dark mode</string>
     <string name="vault_code">Vault PIN or password</string>
     <string name="vault_code_footer">The vault opens only after you unlock the phone and enter this code. If you forget it, the contents of the vault cannot be recovered.</string>

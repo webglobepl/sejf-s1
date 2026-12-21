@@ -29,7 +29,7 @@ Jeśli wybierzesz klucz Google, przed instalacją wersji ze sklepu wyeksportuj p
 - Grafiki w [`android/play/`](android/play):
   - `icon-512.png`: ikona 512 × 512,
   - `feature-pl.png`, `feature-en.png`: grafika promocyjna 1024 × 500,
-  - `screenshots/pl/`, `screenshots/en/`: po 6 zrzutów ekranu telefonu, 1200 × 2400, na przykładowych danych.
+  - `screenshots/pl/`, `screenshots/en/`: po 6 zrzutów ekranu telefonu, 1350 × 2400, na przykładowych danych.
 - Polityka prywatności: [`PRIVACY.md`](PRIVACY.md), obejmuje iPhone’a i Androida.
 
 ## Budowanie pakietu AAB
@@ -141,13 +141,13 @@ Source code: https://github.com/webglobepl/sejf-s1
 | Zrzuty ekranu telefonu (polski) | `android/play/screenshots/pl/1-…6-*.png` |
 | Zrzuty ekranu telefonu (English) | `android/play/screenshots/en/1-…6-*.png` |
 
-Zrzuty pochodzą z emulatora (Android 15) i mają przykładowe dane. Google Play wymaga od 2 do 8 zrzutów telefonu. Dłuższy bok może być najwyżej dwa razy dłuższy od krótszego, dlatego zrzuty mają czarne marginesy po bokach (1200 × 2400).
+Zrzuty pochodzą z emulatora (Android 15) i mają przykładowe dane. Google Play wymaga od 2 do 8 zrzutów telefonu. Proporcje muszą wynosić 9:16, dlatego zrzuty mają czarne marginesy po bokach (1350 × 2400).
 
 ## Zawartość aplikacji (App content)
 
 - **Polityka prywatności:** link powyżej.
 - **Reklamy:** nie, aplikacja nie zawiera reklam.
-- **Dostęp do aplikacji:** „Wszystkie funkcje są dostępne bez specjalnego dostępu”. W instrukcji dla recenzentów wklej tekst z sekcji „Notatka dla zespołu przeglądu”.
+- **Dane logowania (dawniej Dostęp do aplikacji):** „Tak”, bo aplikacja używa uwierzytelniania biometrycznego. Login i hasło zostają puste. W instrukcji (do 500 znaków) wpisz skrót sekcji „Notatka dla zespołu przeglądu”.
 - **Klasyfikacja treści:** kategoria „Wszystkie inne typy aplikacji”. Na pytania o przemoc, treści seksualne, wulgarny język, substancje i hazard odpowiedz „Nie”. Interakcje użytkowników: brak. Udostępnianie lokalizacji: nie. Zakupy cyfrowe: nie. Oczekiwany wynik: najniższa kategoria (np. PEGI 3).
 - **Grupa docelowa:** 18 lat i więcej. Aplikacja nie jest skierowana do dzieci.
 - **Aplikacja z wiadomościami:** nie.
